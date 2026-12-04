@@ -127,6 +127,65 @@
          transition:all .3s}
   .toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
   .hidden{display:none!important}
+
+  /* ---------- Petualangan Membaca ---------- */
+  .who{display:flex;align-items:center;gap:10px;margin:0 auto 16px;background:#fff;border-radius:999px;
+       padding:8px 18px 8px 10px;font-size:20px;font-weight:700;box-shadow:0 4px 0 #e6dcc4}
+  .who .av{font-size:34px} .who small{font-weight:400;color:var(--muted);font-size:14px}
+  .adventure{width:100%;border-radius:30px;padding:22px 18px;color:#fff;text-align:left;display:flex;align-items:center;gap:16px;
+       background:linear-gradient(135deg,#FF5D8F,#FB8500);box-shadow:0 8px 0 #c94a2c;margin-bottom:8px}
+  .adventure:active{transform:translateY(4px);box-shadow:0 4px 0 #c94a2c}
+  .adventure .ic{font-size:64px} .adventure b{font-size:clamp(24px,6vw,32px);display:block}
+  .adventure small{font-size:16px;opacity:.95}
+  .sec{font-size:20px;margin:22px 4px 12px;color:var(--muted)}
+
+  .stage-h{font-size:24px;margin:22px 0 2px}
+  .stage-d{margin:0 0 12px;color:var(--muted);font-size:16px}
+  .nodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
+  .node{border-radius:26px;padding:14px 8px;background:#fff;box-shadow:0 6px 0 #d9cdb0;font-size:17px;font-weight:600}
+  .node .n{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;margin:0 auto 6px;
+           font-size:30px;font-weight:700;color:#fff;background:var(--blue)}
+  .node.done .n{background:var(--ok)} .node.locked{opacity:.5} .node.locked .n{background:#bdb5a1}
+  .node .st{display:block;font-size:16px;min-height:20px;margin-top:2px}
+  .node.open .n{animation:pulse 1.6s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 10px rgba(58,134,255,.2)}}
+
+  .pbar{height:14px;background:#eadfc6;border-radius:99px;overflow:hidden;margin:2px 0 14px}
+  .pbar i{display:block;height:100%;background:var(--yellow);border-radius:99px;transition:width .4s}
+  .char-name{font-size:26px;font-weight:700;color:var(--purple)}
+  .narr{font-size:19px;color:var(--muted);margin:6px auto 12px;max-width:520px;line-height:1.45}
+  .snd-tile{font-size:clamp(70px,18vw,110px);font-weight:700;background:var(--yellow);color:var(--ink);border-radius:30px;
+            padding:4px 40px;box-shadow:0 8px 0 #d19a00;line-height:1.2}
+  .snd-tile:active{transform:translateY(5px);box-shadow:0 3px 0 #d19a00}
+  .hint{color:var(--muted);font-size:16px;margin:12px 0 0}
+  .tap-emoji{cursor:pointer}
+
+  .word-big{font-size:clamp(66px,17vw,110px);font-weight:700;line-height:1.1;letter-spacing:2px}
+  .part{cursor:pointer;border-radius:16px;padding:0 4px}
+  .part.p0{color:var(--blue)} .part.p1{color:var(--pink)}
+  .part:active{background:#fff3c4}
+  .part-chars{display:flex;justify-content:center;gap:34px;font-size:40px;margin-top:4px}
+  .reveal{transition:transform .3s} .reveal.on{animation:pop .5s}
+  .sentence{font-size:clamp(36px,9vw,56px);font-weight:700;line-height:1.3;word-spacing:.25em;margin:10px 0}
+  .opt.pic{font-size:clamp(54px,14vw,80px);min-height:120px}
+  .opt.pic2{font-size:clamp(54px,14vw,76px);min-height:110px;letter-spacing:6px}
+  .options.pics{grid-template-columns:repeat(3,1fr)}
+
+  .page-pic{font-size:clamp(90px,22vw,140px);line-height:1.15}
+  .page-text{font-size:clamp(30px,7.5vw,46px);font-weight:700;line-height:1.5;margin:8px 0 4px}
+  .page-text .w{display:inline-block;padding:0 6px;border-radius:12px;cursor:pointer;transition:background .15s}
+  .page-text .w.hl{background:var(--yellow)}
+  .row-btns{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:4px}
+
+  .profiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;margin:12px 0 20px}
+  .prof{background:#fff;border-radius:26px;padding:16px 8px;font-size:20px;font-weight:700;box-shadow:0 6px 0 #d9cdb0;border:4px solid transparent}
+  .prof.on{border-color:var(--blue)} .prof .av{font-size:56px;display:block} .prof small{display:block;font-weight:400;color:var(--muted)}
+  .add-box{background:#fff;border-radius:26px;padding:16px;box-shadow:0 6px 0 #eadfc6;text-align:center}
+  .add-box input{font-family:inherit;font-size:22px;padding:12px 16px;border-radius:16px;border:3px solid #eadfc6;width:100%;max-width:320px;text-align:center}
+  .avs{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+  .avb{font-size:34px;background:#f6f1e4;border-radius:16px;width:58px;height:58px;border:3px solid transparent}
+  .avb.on{border-color:var(--blue);background:#e3eeff}
+  .center{text-align:center}
 </style>
 </head>
 <body>
@@ -176,6 +235,121 @@ const WORDS = [
   ['LAM','PU','💡'],['BIN','TANG','⭐'],['SE','PA','TU','👟'],['PE','SA','WAT','✈️']
 ].map(a => ({ s:a.slice(0,-1), w:a.slice(0,-1).join(''), e:a[a.length-1] }));
 
+/* ============ PETUALANGAN MEMBACA (tanpa mengeja) ============
+   Prinsip: anak tidak menghafal nama huruf. Setiap bunyi dikenalkan
+   lewat tokoh dongeng; bunyi digabung menjadi kata utuh bergambar,
+   lalu kalimat, lalu cerita. Semua tokoh & cerita di sini karya orisinal. */
+
+// Tokoh dongeng bunyi: ch = gambar, name = nama tokoh, line = dongeng singkat
+const SOUNDS = {
+  ma:{ch:'👶',name:'Bayi Mimi',     line:'Ini Bayi Mimi. Kalau mencari ibunya, Mimi memanggil: ma... ma...'},
+  ta:{ch:'🐇',name:'Kelinci Tata',  line:'Ini Kelinci Tata. Kalau senang, Tata bertepuk tangan: ta! ta! ta!'},
+  ka:{ch:'🦜',name:'Beo Koko',      line:'Ini Beo Koko. Dari atas pohon, Koko suka berteriak: ka! ka! ka!'},
+  ki:{ch:'🐒',name:'Monyet Miko',   line:'Ini Monyet Miko. Kalau digelitik, Miko tertawa: ki ki ki!'},
+  ku:{ch:'🕊️',name:'Burung Dara Dodo',line:'Ini Burung Dara Dodo. Pagi-pagi Dodo bernyanyi: ku... ku...'},
+  i: {ch:'🐭',name:'Tikus Tiko',    line:'Ini Tikus Tiko. Kalau melihat keju, Tiko mencicit: iii... iii...'},
+  bu:{ch:'🥁',name:'Genderang Gugu',line:'Ini Genderang Gugu. Kalau dipukul, Gugu berbunyi: bu! bu! bu!'},
+  su:{ch:'🐍',name:'Ular Sisi',     line:'Ini Ular Sisi. Sisi suka berbisik pelan: su... su... su...'},
+  ba:{ch:'🐻',name:'Beruang Bebe',  line:'Ini Beruang Bebe. Bebe main cilukba dengan adik: ciluk... ba!'},
+  sa:{ch:'🍃',name:'Daun Sasa',     line:'Ini Daun Sasa. Kalau angin bertiup, Sasa berbunyi: sa... sa... sa...'},
+  pi:{ch:'🐥',name:'Anak Ayam Piyo',line:'Ini Anak Ayam Piyo. Piyo memanggil induknya: pi! pi! pi!'},
+  pu:{ch:'🐱',name:'Kucing Puspus', line:'Ini Kucing Puspus. Kalau mengantuk, Puspus bergumam: pu... pu...'},
+  bo:{ch:'⚽',name:'Bola Bobi',     line:'Ini Bola Bobi. Kalau ditendang, Bobi memantul: bo! bo! bo!'},
+  da:{ch:'🧒',name:'Adik Dini',     line:'Ini Adik Dini. Kalau ayah berangkat kerja, Dini melambai: da... da...'},
+  tu:{ch:'🚂',name:'Kereta Tutu',   line:'Ini Kereta Tutu. Kalau mau berangkat, Tutu berbunyi: tu... tuuut!'}
+};
+
+// Tahapan kecil. Setiap level hanya memakai bunyi yang sudah dikenal.
+const STAGES = [
+  { key:'bunyi', ic:'🎭', title:'Dongeng Bunyi', desc:'Kenalan dengan tokoh dan bunyinya, lalu gabungkan jadi kata.',
+    levels:[
+      {id:'b1', title:'Bunyi 1', sounds:['ma','ta','ka'], words:[['mata','👁️'],['mama','👩'],['kata','💬']]},
+      {id:'b2', title:'Bunyi 2', sounds:['ki','ku','i'],  words:[['kaki','🦶'],['kuku','💅'],['kita','👫']]},
+      {id:'b3', title:'Bunyi 3', sounds:['bu','su','ba'], words:[['ibu','👩'],['susu','🥛'],['buku','📖'],['bata','🧱']]},
+      {id:'b4', title:'Bunyi 4', sounds:['sa','pi','pu'], words:[['sapi','🐄'],['sapu','🧹'],['pita','🎀']]},
+      {id:'b5', title:'Bunyi 5', sounds:['bo','da','tu'], words:[['kuda','🐴'],['satu','1️⃣'],['bobo','😴'],['batu','🪨']]}
+    ]},
+  { key:'kata', ic:'🖼️', title:'Kata Utuh', desc:'Kenali kata sebagai satu kesatuan, langsung dengan gambarnya.',
+    levels:[
+      {id:'k1', title:'Keluarga', words:[['ibu','👩'],['ayah','👨'],['adik','👶'],['kakak','🧒'],['nenek','👵'],['kakek','👴']]},
+      {id:'k2', title:'Di Rumah', words:[['nasi','🍚'],['roti','🍞'],['bola','⚽'],['topi','🧢'],['rumah','🏠'],['ikan','🐟']]}
+    ]},
+  { key:'kalimat', ic:'💬', title:'Kalimat', desc:'Baca kalimat, lalu pilih gambar yang cocok.',
+    levels:[
+      {id:'c1', title:'Kalimat Pendek', sentences:[['ini bola','⚽'],['ini topi','🧢'],['itu sapi','🐄'],
+         ['adik bobo','👶😴'],['adik makan','👶🍚'],['ayah lari','🏃‍♂️']]},
+      {id:'c2', title:'Kalimat Panjang', sentences:[['ibu makan nasi','👩🍚'],['adik minum susu','👶🥛'],
+         ['kakak baca buku','🧒📖'],['ayah naik kuda','👨🐴'],['sapi makan rumput','🐄🌿'],['nenek minum teh','👵🍵']]}
+    ]},
+  { key:'cerita', ic:'📚', title:'Cerita Mini', desc:'Dengarkan dan baca cerita pendek, lalu jawab pertanyaannya.',
+    levels:[
+      {id:'s1', title:'Bola Adik', pages:[
+         ['👶⚽','Ini bola adik.'], ['⚽💨🌳','Bola lari ke kebun.'], ['🐄🌳','Ada sapi di kebun.'],
+         ['🐄🙅','Sapi tidak mau main bola.'], ['👶⚽😄','Adik ambil bola. Adik senang.']],
+       questions:[['Siapa yang ada di kebun?','🐄',['🐄','🐴','🐔']], ['Apa milik adik?','⚽',['⚽','📖','🧢']]]},
+      {id:'s2', title:'Pus Lapar', pages:[
+         ['🐱','Ini Pus.'], ['🐱😿','Pus lapar.'], ['👩🥛','Ibu beri Pus susu.'],
+         ['🐱🥛','Pus minum susu.'], ['🐱😴','Pus kenyang. Pus bobo.']],
+       questions:[['Pus minum apa?','🥛',['🥛','🍚','🍞']], ['Siapa yang beri susu?','👩',['👩','👨','👶']]]},
+      {id:'s3', title:'Ayah dan Hujan', pages:[
+         ['👨🚶','Ayah pulang kerja.'], ['🌧️','Hujan turun.'], ['🧒☂️','Kakak bawa payung.'],
+         ['👨☂️','Ayah pakai payung.'], ['👨😊','Ayah tidak basah.']],
+       questions:[['Kakak bawa apa?','☂️',['☂️','🧢','📖']], ['Siapa yang pulang kerja?','👨',['👨','👵','👶']]]}
+    ]}
+];
+const LEVELS = STAGES.flatMap(st => st.levels.map(L => Object.assign(L, {stage:st})));
+
+// pecah kata menjadi bunyi yang dikenal (contoh: ibu → i + bu)
+function splitSounds(w){
+  const out = []; let i = 0;
+  while(i < w.length){
+    if(SOUNDS[w.substr(i,2)]){ out.push(w.substr(i,2)); i += 2; }
+    else if(SOUNDS[w[i]]){ out.push(w[i]); i += 1; }
+    else return null;
+  }
+  return out;
+}
+
+function buildLevel(L){
+  const steps = [];
+  const idx = LEVELS.indexOf(L);
+  const earlier = LEVELS.slice(0, idx);
+  const picPool = es => [...new Set(es)];
+  const picOpts = (ans, pool) => shuffle([ans, ...shuffle(picPool(pool).filter(x => x !== ans)).slice(0,2)]);
+
+  if(L.stage.key === 'bunyi'){
+    const prevSounds = earlier.filter(x => x.sounds).flatMap(x => x.sounds);
+    L.sounds.forEach(s => steps.push({t:'story', snd:s}));
+    shuffle([...L.sounds, ...L.sounds]).slice(0,5).forEach(s => {
+      const others = shuffle([...L.sounds.filter(x => x !== s), ...shuffle(prevSounds).slice(0,1)]).slice(0,2);
+      steps.push({t:'pickSound', snd:s, quiz:true, opts:shuffle([s, ...others])});
+    });
+    L.words.forEach(([w,e]) => steps.push({t:'introWord', w, e, parts:splitSounds(w)}));
+    const pool = [...L.words, ...earlier.filter(x => x.words).flatMap(x => x.words)].map(x => x[1]);
+    shuffle(L.words).forEach(([w,e]) => steps.push({t:'wordToPic', w, e, quiz:true, opts:picOpts(e, pool)}));
+  }
+  if(L.stage.key === 'kata'){
+    L.words.forEach(([w,e]) => steps.push({t:'introWord', w, e}));
+    const pool = L.words.map(x => x[1]);
+    shuffle(L.words).forEach(([w,e]) => steps.push({t:'wordToPic', w, e, quiz:true, opts:picOpts(e, pool)}));
+    shuffle(L.words).slice(0,3).forEach(([w,e]) => {
+      const others = shuffle(L.words.filter(x => x[0] !== w)).slice(0,2).map(x => x[0]);
+      steps.push({t:'picToWord', w, e, quiz:true, opts:shuffle([w, ...others])});
+    });
+  }
+  if(L.stage.key === 'kalimat'){
+    const pool = L.sentences.map(x => x[1]);
+    const first = L.sentences[0];
+    steps.push({t:'page', s:first[0], e:first[1], demo:true});
+    shuffle(L.sentences).forEach(([s,e]) => steps.push({t:'sentence', s, e, quiz:true, opts:picOpts(e, pool)}));
+  }
+  if(L.stage.key === 'cerita'){
+    L.pages.forEach(([e,s]) => steps.push({t:'page', s, e}));
+    L.questions.forEach(([q,a,o]) => steps.push({t:'question', q, a, quiz:true, opts:shuffle(o)}));
+  }
+  return steps;
+}
+
 const CONSONANTS = ['B','D','K','M','P','S','L','T','N','R','G','J'];
 const VOWELS = ['A','I','U','E','O'];
 const PRAISE = ['Hebat!','Pintar!','Bagus sekali!','Kamu hebat!','Betul!','Keren!'];
@@ -186,9 +360,17 @@ const store = {
   get(k,d){ try{ const v = localStorage.getItem('ayoMembaca.'+k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
   set(k,v){ try{ localStorage.setItem('ayoMembaca.'+k, JSON.stringify(v)); }catch(e){} }
 };
+// Profil anak: setiap anak punya bintang & kemajuan level sendiri
+const AVATARS = ['🐻','🐰','🦊','🐼','🐯','🐸','🐧','🦄'];
+let P = store.get('profiles', null);
+if(!Array.isArray(P) || !P.length) P = [{name:'Pemain 1', av:'🐻', stars:store.get('stars',0), lv:{}}];
+let PI = Math.min(Math.max(0, store.get('pi',0)), P.length-1);
+const me = () => P[PI];
+function saveP(){ store.set('profiles', P); store.set('pi', PI); }
+
 const S = {
-  stars: store.get('stars',0),
-  lower: store.get('lower',false),
+  teacher: store.get('teacher',false),
+  lower: store.get('lower',true),
   sound: store.get('sound',true),
   mode:null, q:0, score:0, queue:[], cur:null, locked:false, mistake:false
 };
@@ -198,10 +380,12 @@ const $ = s => document.querySelector(s);
 const app = $('#app');
 const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
 const pick = a => a[Math.floor(Math.random()*a.length)];
-const cs = t => S.lower ? t.toLowerCase() : t;              // tampilkan kapital / kecil
+const cs = t => S.lower ? t.toLowerCase() : t.toUpperCase(); // tampilkan huruf kecil / kapital
 const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-function updateStars(){ $('#starCount').textContent = S.stars; store.set('stars', S.stars); }
+function updateStars(){ $('#starCount').textContent = me().stars; saveP(); }
+function addStar(){ me().stars++; updateStars(); }
+function stopAll(){ clearTimeout(S.timer); clearTimeout(S.kt); if('speechSynthesis' in window) speechSynthesis.cancel(); }
 function setTitle(t){ $('#barTitle').textContent = t || ''; }
 
 /* ---------------- SUARA (Text-to-Speech Bahasa Indonesia) ---------------- */
@@ -214,14 +398,42 @@ function findVoice(){
 }
 if('speechSynthesis' in window){ findVoice(); speechSynthesis.onvoiceschanged = findVoice; }
 
-function speak(text, rate){
-  if(!S.sound || !('speechSynthesis' in window)) return;
+function speak(text, o){
+  o = o || {};
+  if(!S.sound || !('speechSynthesis' in window)) return false;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'id-ID';
   if(idVoice || findVoice()) u.voice = idVoice;
-  u.rate = rate || 0.8; u.pitch = 1.15;
+  u.rate = o.rate || 0.8; u.pitch = 1.15;
+  if(o.onstart) u.onstart = o.onstart;
+  if(o.onboundary) u.onboundary = o.onboundary;
+  if(o.onend) u.onend = o.onend;
   speechSynthesis.speak(u);
+  return true;
+}
+
+// Membacakan kalimat sambil menyorot kata yang sedang dibaca (seperti karaoke)
+function readAloud(text, spans){
+  clearTimeout(S.kt);
+  const words = text.split(' ');
+  const offs = []; let c = 0; words.forEach(w => { offs.push(c); c += w.length + 1; });
+  let boundary = false, started = false, i = -1;
+  const hl = k => spans.forEach((s,j) => s.classList.toggle('hl', j === k));
+  const tick = () => {
+    if(boundary) return;
+    i++;
+    if(i >= spans.length){ S.kt = setTimeout(() => hl(-1), 300); return; }
+    hl(i); S.kt = setTimeout(tick, 420 + words[i].length * 90);
+  };
+  const ok = speak(text, {
+    rate: 0.72,
+    onstart: () => { started = true; S.kt = setTimeout(() => { if(!boundary) tick(); }, 200); },
+    onboundary: e => { boundary = true; let k = 0; offs.forEach((o,j) => { if(e.charIndex >= o) k = j; }); hl(k); },
+    onend: () => { if(boundary) setTimeout(() => hl(-1), 400); }
+  });
+  if(!ok) tick();
+  else S.kt = setTimeout(() => { if(!started && !boundary) tick(); }, 1500);
 }
 
 let actx = null;
@@ -270,14 +482,16 @@ const MODES = {
 };
 
 function home(){
-  clearTimeout(S.timer); S.mode = null; setTitle('');
-  if('speechSynthesis' in window) speechSynthesis.cancel();
+  stopAll(); S.mode = null; setTitle('');
   app.innerHTML = `
     <div class="hero">
       <div class="mascot">🦉</div>
       <h1><span>Ayo</span> <span>Membaca!</span></h1>
-      <p>Pilih permainan di bawah ini</p>
     </div>
+    <button class="who" id="who"><span class="av">${me().av}</span>${esc(me().name)} <small>ganti</small></button>
+    <button class="adventure" id="adv"><span class="ic">🗺️</span>
+      <span><b>Petualangan Membaca</b><small>Baca tanpa mengeja · lewat dongeng · ${LEVELS.length} level</small></span></button>
+    <h3 class="sec">Latihan lainnya</h3>
     <div class="menu">
       ${Object.entries(MODES).map(([k,m]) => `
         <button class="menu-btn ${m.color}" data-mode="${k}">
@@ -289,15 +503,17 @@ function home(){
       <button class="pill" id="soundBtn">${S.sound ? '🔊 Suara nyala' : '🔇 Suara mati'}</button>
     </div>
     <p class="note">Untuk orang tua & guru: suara terbaik di Google Chrome (Android/laptop).<br>
-    Bintang tersimpan di perangkat ini.</p>`;
+    Bintang dan kemajuan tiap anak tersimpan di perangkat ini.</p>`;
   app.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => start(b.dataset.mode));
+  $('#adv').onclick = mapScreen;
+  $('#who').onclick = profiles;
   $('#caseBtn').onclick = () => { S.lower = !S.lower; store.set('lower',S.lower); home(); };
   $('#soundBtn').onclick = () => { S.sound = !S.sound; store.set('sound',S.sound); home(); if(S.sound) speak('Suara nyala'); };
 }
 
 /* ---------------- ALUR PERMAINAN ---------------- */
 function start(mode){
-  clearTimeout(S.timer); S.mode = mode; S.q = 0; S.score = 0;
+  stopAll(); S.mode = mode; S.q = 0; S.score = 0;
   setTitle(MODES[mode].title);
   if(mode === 'alfabet') return alphabet();
   if(mode === 'cari')   S.queue = shuffle(LETTERS);
@@ -322,11 +538,11 @@ function progress(){
 function onRight(btn, sayFirst){
   S.locked = true;
   if(btn) btn.classList.add('right');
-  if(!S.mistake){ S.score++; S.stars++; updateStars(); }
+  if(!S.mistake){ S.score++; addStar(); }
   sfxRight(); confetti(10);
   const p = pick(PRAISE); toast(p);
   speak((sayFirst ? sayFirst + '. ' : '') + p);
-  S.timer = setTimeout(next, 2000);
+  S.timer = setTimeout(S.mode === 'level' ? nextStep : next, 2000);
 }
 function onWrong(btn){
   S.mistake = true;
@@ -456,8 +672,234 @@ function finish(){
   $('#menu').onclick = home;
 }
 
+/* =================== PETUALANGAN MEMBACA =================== */
+const isOpen = i => S.teacher || i === 0 || me().lv[LEVELS[i-1].id] !== undefined;
+const starsTxt = n => n ? '⭐'.repeat(n) : '';
+
+function mapScreen(){
+  stopAll(); S.mode = 'map'; setTitle('Petualangan Membaca');
+  let h = `<button class="who" id="who"><span class="av">${me().av}</span>${esc(me().name)} <small>ganti</small></button>`;
+  STAGES.forEach(st => {
+    h += `<h3 class="stage-h">${st.ic} ${st.title}</h3><p class="stage-d">${st.desc}</p><div class="nodes">`;
+    st.levels.forEach(L => {
+      const i = LEVELS.indexOf(L), best = me().lv[L.id], open = isOpen(i);
+      const cls = best !== undefined ? 'done' : open ? 'open' : 'locked';
+      h += `<button class="node ${cls}" data-i="${i}" ${open ? '' : 'disabled'}>
+              <span class="n">${best !== undefined ? '✓' : open ? i+1 : '🔒'}</span>${L.title}
+              <span class="st">${starsTxt(best)}</span></button>`;
+    });
+    h += '</div>';
+  });
+  app.innerHTML = h;
+  $('#who').onclick = profiles;
+  app.querySelectorAll('.node').forEach(b => b.onclick = () => { if(!b.disabled) runLevel(LEVELS[+b.dataset.i]); });
+}
+
+function runLevel(L){
+  stopAll();
+  Object.assign(S, {mode:'level', level:L, steps:buildLevel(L), si:-1, score:0});
+  S.quizN = S.steps.filter(x => x.quiz).length;
+  setTitle(L.stage.ic + ' ' + L.title);
+  nextStep();
+}
+
+function nextStep(){
+  stopAll();
+  S.si++; S.locked = false; S.mistake = false;
+  if(S.si >= S.steps.length) return levelDone();
+  const st = S.steps[S.si];
+  ({story:rStory, pickSound:rPickSound, introWord:rIntroWord, wordToPic:rWordToPic,
+    picToWord:rPicToWord, sentence:rSentence, page:rPage, question:rQuestion})[st.t](st);
+}
+
+const pbar = () => `<div class="pbar"><i style="width:${Math.round(S.si / S.steps.length * 100)}%"></i></div>`;
+const goBtn = (hidden) => `<div class="row-btns"><button class="big-btn c-green ${hidden ? 'hidden' : ''}" id="go">Lanjut ▶</button></div>`;
+
+// 1) Dongeng: tokoh memperkenalkan bunyinya
+function rStory(st){
+  const D = SOUNDS[st.snd];
+  app.innerHTML = `${pbar()}
+    <div class="stage">
+      <div class="big-emoji tap-emoji" id="ch">${D.ch}</div>
+      <div class="char-name">${D.name}</div>
+      <p class="narr">${esc(D.line)}</p>
+      <button class="snd-tile" id="snd">${cs(st.snd)}</button>
+      <p class="hint">Sentuh tulisannya, lalu tirukan bunyinya!</p>
+    </div>${goBtn(true)}`;
+  speak(D.line);
+  $('#ch').onclick = () => speak(D.line);
+  $('#snd').onclick = () => {
+    speak(st.snd + '... ' + st.snd); beep([700,900],0.09,'triangle');
+    $('#snd').classList.remove('right'); void $('#snd').offsetWidth; $('#snd').style.animation = 'pop .4s';
+    setTimeout(() => $('#snd') && ($('#snd').style.animation = ''), 450);
+    $('#go').classList.remove('hidden');
+  };
+  $('#go').onclick = nextStep;
+}
+
+// 2) Tokoh muncul, anak memilih tulisan bunyinya
+function rPickSound(st){
+  const D = SOUNDS[st.snd];
+  app.innerHTML = `${pbar()}
+    <p class="prompt">Ini ${D.name}. Bunyinya yang mana?</p>
+    <div class="stage"><div class="big-emoji">${D.ch}</div>
+      <button class="speak-btn" id="say">🔊 Dengar bunyinya</button></div>
+    <div class="options three">${st.opts.map(o => `<button class="opt" data-v="${o}">${cs(o)}</button>`).join('')}</div>`;
+  speak(`Ini ${D.name}. Bunyinya yang mana?`);
+  $('#say').onclick = () => speak(st.snd + '... ' + st.snd);
+  bindOptions(v => v === st.snd, st.snd);
+}
+
+// 3) Kata utuh diperkenalkan; bagian-bagiannya bisa disentuh
+function rIntroWord(st){
+  const word = st.parts
+    ? st.parts.map((p,i) => `<span class="part p${i%2}" data-p="${p}">${cs(p)}</span>`).join('')
+    : `<span class="part p0" data-p="${st.w}">${cs(st.w)}</span>`;
+  const chars = st.parts ? `<div class="part-chars">${st.parts.map(p => `<span>${SOUNDS[p].ch}</span>`).join('')}</div>` : '';
+  app.innerHTML = `${pbar()}
+    <p class="prompt">${st.parts ? 'Gabungkan bunyinya jadi kata!' : 'Kenalan dengan kata baru!'}</p>
+    <div class="stage">
+      <div class="word-big">${word}</div>${chars}
+      <div class="big-emoji reveal" id="pic">❔</div>
+      <button class="speak-btn" id="read">📖 Baca katanya</button>
+    </div>${goBtn(true)}`;
+  speak(st.parts ? 'Sentuh tiap bagian, lalu baca katanya' : 'Sentuh tombol baca');
+  app.querySelectorAll('.part').forEach(p => p.onclick = () => speak(st.parts ? p.dataset.p : st.w));
+  $('#read').onclick = () => {
+    speak(st.w); const pic = $('#pic'); pic.textContent = st.e;
+    pic.classList.remove('on'); void pic.offsetWidth; pic.classList.add('on');
+    beep([660,880],0.1,'triangle'); $('#go').classList.remove('hidden');
+  };
+  $('#go').onclick = nextStep;
+}
+
+// 4) Baca kata → pilih gambar
+function rWordToPic(st){
+  app.innerHTML = `${pbar()}
+    <p class="prompt">Baca katanya, lalu pilih gambarnya!</p>
+    <div class="stage"><div class="word-big">${cs(st.w)}</div></div>
+    <div class="options pics">${st.opts.map(o => `<button class="opt pic" data-v="${o}">${o}</button>`).join('')}</div>`;
+  speak('Ini gambar apa?');
+  bindOptions(v => v === st.e, st.w);
+}
+
+// 5) Lihat gambar → pilih kata
+function rPicToWord(st){
+  app.innerHTML = `${pbar()}
+    <p class="prompt">Gambar apa ini? Pilih tulisannya!</p>
+    <div class="stage"><div class="big-emoji">${st.e}</div></div>
+    <div class="options three">${st.opts.map(o => `<button class="opt word" data-v="${o}">${cs(o)}</button>`).join('')}</div>`;
+  speak('Gambar apa ini?');
+  bindOptions(v => v === st.w, st.w);
+}
+
+// 6) Baca kalimat → pilih gambar
+function rSentence(st){
+  app.innerHTML = `${pbar()}
+    <p class="prompt">Baca kalimatnya, lalu pilih gambarnya!</p>
+    <div class="stage"><div class="sentence">${cs(st.s)}</div></div>
+    <div class="options three">${st.opts.map(o => `<button class="opt pic2" data-v="${o}">${o}</button>`).join('')}</div>`;
+  speak('Baca kalimatnya');
+  bindOptions(v => v === st.e, st.s);
+}
+
+// 7) Halaman cerita: dibacakan sambil kata disorot; setiap kata bisa disentuh
+function rPage(st){
+  const words = st.s.split(' ');
+  app.innerHTML = `${pbar()}
+    ${st.demo ? '<p class="prompt">Dengarkan dulu, lalu ikut membaca!</p>' : ''}
+    <div class="stage">
+      <div class="page-pic">${st.e}</div>
+      <div class="page-text">${words.map(w => `<span class="w">${esc(w)}</span>`).join(' ')}</div>
+      <p class="hint">Sentuh kata untuk mendengarnya</p>
+    </div>
+    <div class="row-btns">
+      <button class="big-btn c-blue" id="again">🔁 Baca lagi</button>
+      <button class="big-btn c-green" id="go">Lanjut ▶</button>
+    </div>`;
+  const spans = [...app.querySelectorAll('.w')];
+  spans.forEach((sp,i) => sp.onclick = () => { clearTimeout(S.kt); spans.forEach(x => x.classList.remove('hl')); sp.classList.add('hl'); speak(words[i].replace(/[.,!?]/g,'')); });
+  setTimeout(() => readAloud(st.s, spans), 300);
+  $('#again').onclick = () => readAloud(st.s, spans);
+  $('#go').onclick = nextStep;
+}
+
+// 8) Pertanyaan pemahaman cerita
+function rQuestion(st){
+  app.innerHTML = `${pbar()}
+    <div class="stage"><div class="sentence" style="font-size:clamp(28px,7vw,42px)">${esc(st.q)}</div>
+      <button class="speak-btn" id="say">🔊 Dengar pertanyaan</button></div>
+    <div class="options pics">${st.opts.map(o => `<button class="opt pic" data-v="${o}">${o}</button>`).join('')}</div>`;
+  speak(st.q);
+  $('#say').onclick = () => speak(st.q);
+  bindOptions(v => v === st.a);
+}
+
+function levelDone(){
+  const L = S.level, q = S.quizN, n = S.score;
+  const pass = n >= Math.ceil(q * 0.6);
+  const rating = n / q >= 0.9 ? 3 : n / q >= 0.75 ? 2 : 1;
+  const i = LEVELS.indexOf(L), nextL = LEVELS[i+1];
+  if(pass){ me().lv[L.id] = Math.max(me().lv[L.id] || 0, rating); saveP(); }
+  app.innerHTML = `
+    <div class="finish">
+      <div class="trophy">${pass ? (rating === 3 ? '🏆' : '🎉') : '🌈'}</div>
+      <h2>${pass ? 'Level selesai!' : 'Hampir berhasil!'}</h2>
+      <p style="font-size:22px;margin:0">${pass ? `Benar ${n} dari ${q}` : 'Ayo ulangi sekali lagi, kamu pasti bisa!'}</p>
+      <div class="got">${pass ? starsTxt(rating) : '💪'}</div>
+      <div class="row">
+        ${pass && nextL ? '<button class="big-btn c-pink" id="nx">Level berikutnya ▶</button>' : ''}
+        <button class="big-btn c-green" id="again">🔁 Ulangi</button>
+        <button class="big-btn c-blue" id="map">🗺️ Peta</button>
+      </div>
+    </div>`;
+  confetti(pass ? 30 : 6);
+  speak(pass ? `Hebat! Level ${L.title} selesai.` : 'Hampir berhasil. Ayo coba sekali lagi.');
+  if($('#nx')) $('#nx').onclick = () => runLevel(nextL);
+  $('#again').onclick = () => runLevel(L);
+  $('#map').onclick = mapScreen;
+}
+
+/* =================== PROFIL ANAK =================== */
+function profiles(){
+  stopAll(); S.mode = 'profiles'; setTitle('Pemain');
+  let av = AVATARS[P.length % AVATARS.length];
+  app.innerHTML = `
+    <h2 class="center">Siapa yang bermain?</h2>
+    <div class="profiles">${P.map((p,i) => `
+      <button class="prof ${i === PI ? 'on' : ''}" data-i="${i}"><span class="av">${p.av}</span>${esc(p.name)}
+        <small>⭐ ${p.stars} · ${Object.keys(p.lv).length}/${LEVELS.length} level</small></button>`).join('')}
+    </div>
+    <div class="add-box">
+      <b style="font-size:20px">Tambah pemain baru</b><br><br>
+      <input id="nm" maxlength="14" placeholder="Nama anak" autocomplete="off">
+      <div class="avs">${AVATARS.map(a => `<button class="avb ${a === av ? 'on' : ''}" data-a="${a}">${a}</button>`).join('')}</div>
+      <button class="big-btn c-green" id="addP">+ Tambah</button>
+    </div>
+    <div class="settings">
+      <button class="pill" id="teach">${S.teacher ? '🔓 Mode guru: semua level terbuka' : '🔒 Mode guru: mati'}</button>
+      ${P.length > 1 ? '<button class="pill" id="del">🗑️ Hapus pemain terpilih</button>' : ''}
+    </div>
+    <p class="note">Mode guru membuka semua level tanpa harus berurutan.</p>`;
+  app.querySelectorAll('.prof').forEach(b => b.onclick = () => { PI = +b.dataset.i; saveP(); updateStars(); home(); });
+  app.querySelectorAll('.avb').forEach(b => b.onclick = () => {
+    av = b.dataset.a; app.querySelectorAll('.avb').forEach(x => x.classList.toggle('on', x === b));
+  });
+  $('#addP').onclick = () => {
+    const name = $('#nm').value.trim();
+    if(!name){ $('#nm').focus(); $('#nm').style.borderColor = 'var(--red)'; return; }
+    P.push({name, av, stars:0, lv:{}}); PI = P.length - 1; saveP(); updateStars(); home();
+  };
+  $('#teach').onclick = () => { S.teacher = !S.teacher; store.set('teacher', S.teacher); profiles(); };
+  if($('#del')) $('#del').onclick = () => {
+    if(confirm(`Hapus pemain "${me().name}" beserta bintang dan kemajuannya?`)){
+      P.splice(PI, 1); PI = 0; saveP(); updateStars(); profiles();
+    }
+  };
+}
+
 /* ---------------- MULAI ---------------- */
-$('#homeBtn').onclick = home;
+$('#homeBtn').onclick = () => S.mode === 'level' ? mapScreen() : home();
 updateStars();
 home();
 </script>

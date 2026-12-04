@@ -2,7 +2,23 @@
 
 Game edukasi belajar membaca untuk anak TK (usia 4–6 tahun). Bisa dimainkan langsung di browser HP, tablet, atau laptop, tanpa instal aplikasi.
 
-## Permainan
+## 🗺️ Petualangan Membaca (baca tanpa mengeja)
+
+Jalur utama dengan 12 level yang terbuka bertahap. Anak tidak menghafal nama huruf; bunyi dikenalkan lewat tokoh dongeng, lalu digabung menjadi kata, kalimat, dan cerita.
+
+| Tahap | Level | Isi |
+|---|---|---|
+| 🎭 Dongeng Bunyi | 5 | 15 tokoh dengan bunyinya (Bayi Mimi "ma", Kelinci Tata "ta", …), lalu bunyi digabung jadi kata: mata, kaki, buku, sapi, kuda |
+| 🖼️ Kata Utuh | 2 | Kata keluarga & benda di rumah, dikenali utuh dengan gambar |
+| 💬 Kalimat | 2 | "ini bola" sampai "adik minum susu", pilih gambar yang cocok |
+| 📚 Cerita Mini | 3 | Bola Adik, Pus Lapar, Ayah dan Hujan — dibacakan dengan kata disorot, lalu pertanyaan |
+
+- Level berikutnya terbuka jika minimal 60% jawaban benar pada percobaan pertama.
+- Setiap anak punya profil sendiri (nama, bintang, kemajuan). Tekan nama pemain untuk ganti/tambah.
+- **Mode guru** (di layar pemain) membuka semua level.
+- Semua tokoh dan cerita adalah karya orisinal. Isi bisa diubah di bagian `SOUNDS` dan `STAGES` dalam `index.html`.
+
+## Latihan lainnya
 
 | Mode | Isi |
 |---|---|
