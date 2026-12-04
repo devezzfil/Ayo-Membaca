@@ -30,23 +30,6 @@ Jalur utama dengan 12 level yang terbuka bertahap. Anak tidak menghafal nama hur
 
 Fitur lain: suara Bahasa Indonesia otomatis, bintang hadiah, pilihan huruf besar/kecil, tombol suara nyala/mati.
 
-## Cara memainkan online (GitHub Pages)
-
-1. Buat akun di https://github.com (gratis).
-2. Klik **+** → **New repository** → nama: `ayo-membaca` → pilih **Public** → **Create repository**.
-3. Klik **uploading an existing file** → seret `index.html` dan `README.md` → **Commit changes**.
-4. Buka **Settings** → **Pages** → Source: **Deploy from a branch** → Branch: **main**, folder **/(root)** → **Save**.
-5. Tunggu 1–3 menit, lalu buka: `https://NAMA-AKUN-ANDA.github.io/ayo-membaca/`
-
-## Mengubah isi game
-
-Buka `index.html`, cari bagian `DATA`:
-
-- `LETTERS` — huruf, cara baca, contoh kata, dan gambar (emoji).
-- `WORDS` — kata bergambar yang sudah dipecah per suku kata, contoh: `['BO','LA','⚽']`.
-- `QUESTIONS_PER_ROUND` — jumlah soal per permainan (bawaan: 10).
-
-Di GitHub: buka file → ikon pensil ✏️ → ubah → **Commit changes**. Situs ikut berubah dalam 1–2 menit.
 
 ## Catatan
 
