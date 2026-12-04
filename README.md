@@ -52,3 +52,5 @@ Di GitHub: buka file → ikon pensil ✏️ → ubah → **Commit changes**. Sit
 
 - Suara memakai fitur text-to-speech bawaan perangkat. Hasil terbaik di Google Chrome (Android/laptop).
 - Bintang tersimpan di perangkat masing-masing (tidak perlu login).
+- developed by devezzfil :)
+  
