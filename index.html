@@ -164,6 +164,9 @@
   .part{cursor:pointer;border-radius:16px;padding:0 4px}
   .part.p0{color:var(--blue)} .part.p1{color:var(--pink)}
   .part:active{background:#fff3c4}
+  .part.hl,.ws.hl{background:#FFE58A;border-radius:14px;transition:background .15s}
+  .sentence .part{display:inline-block;padding:0 6px;border-radius:12px}
+  .opt .ws.p1{color:var(--pink)} .opt.right .ws{color:#fff} .opt.right .ws.hl{color:var(--ink)}
   .part-chars{display:flex;justify-content:center;gap:34px;font-size:40px;margin-top:4px}
   .reveal{transition:transform .3s} .reveal.on{animation:pop .5s}
   .sentence{font-size:clamp(36px,9vw,56px);font-weight:700;line-height:1.3;word-spacing:.25em;margin:10px 0}
@@ -412,7 +415,7 @@ const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 
 function updateStars(){ $('#starCount').textContent = me().stars; saveP(); }
 function addStar(){ me().stars++; updateStars(); }
-function stopAll(){ clearTimeout(S.timer); clearTimeout(S.kt); if('speechSynthesis' in window) speechSynthesis.cancel(); }
+function stopAll(){ S.blendTok = null; clearTimeout(S.timer); clearTimeout(S.kt); if('speechSynthesis' in window) speechSynthesis.cancel(); }
 function setTitle(t){ $('#barTitle').textContent = t || ''; }
 
 /* ---------------- SUARA (Text-to-Speech Bahasa Indonesia) ---------------- */
@@ -565,14 +568,58 @@ function progress(){
   return h + '</div>';
 }
 
-function onRight(btn, sayFirst){
+function onRight(btn, sayFirst, blend){
   S.locked = true;
   if(btn) btn.classList.add('right');
   if(!S.mistake){ S.score++; addStar(); }
   sfxRight(); confetti(10);
   const p = pick(PRAISE); toast(p);
+  const nextFn = S.mode === 'level' ? nextStep : next;
+  if(blend){   // bunyikan tiap bagian, lalu gabungkan jadi satu kata
+    sayBlend(blend.parts, blend.word, blend.spans, () => { speak(p); S.timer = setTimeout(nextFn, 1400); });
+    return;
+  }
   speak((sayFirst ? sayFirst + '. ' : '') + p);
-  S.timer = setTimeout(S.mode === 'level' ? nextStep : next, 2000);
+  S.timer = setTimeout(nextFn, 2000);
+}
+
+/* ---- Bunyi per bagian & penggabungan ----
+   sayBlend(['ko','ba','ra'], 'kobara', spans): "ko" → "ba" → "ra" → "kobara",
+   bagian yang sedang dibunyikan disorot kuning. */
+function sayBlend(parts, whole, spans, done){
+  const token = S.blendTok = {};
+  const seq = parts.map((t,i) => ({t, i})).concat([{t:whole, i:-2}]);
+  let k = 0;
+  const hl = i => (spans || []).forEach((s,j) => s.classList.toggle('hl', i === -2 || j === i));
+  const step = () => {
+    if(S.blendTok !== token) return;
+    if(k >= seq.length){
+      setTimeout(() => { if(S.blendTok !== token) return; hl(-1); done && done(); }, 250);
+      return;
+    }
+    const it = seq[k++]; hl(it.i);
+    let moved = false;
+    const go = () => { if(moved) return; moved = true; clearTimeout(fb); setTimeout(step, it.i === -2 ? 200 : 300); };
+    const ok = speak(it.t.toLowerCase(), {rate: it.i === -2 ? 0.8 : 0.7, onend: go});
+    const fb = setTimeout(go, ok ? (it.i === -2 ? 4000 : 2500) : (it.i === -2 ? 900 : 550));
+  };
+  step();
+}
+const partsOf = w => splitSounds(String(w).toLowerCase()) || syllabify(w);
+// kata → potongan suku kata yang bisa disentuh
+function wordSpans(w, cls){
+  return partsOf(w).map((p,i) => `<span class="${cls || 'part'} p${i%2}" data-p="${p}">${esc(cs(p))}</span>`).join('');
+}
+// kalimat → kata-kata yang bisa disentuh
+function sentenceSpans(s){
+  return s.split(' ').map(w => `<span class="part" data-p="${esc(w.replace(/[.,!?]/g,''))}">${esc(cs(w))}</span>`).join(' ');
+}
+function bindParts(root){
+  (root || app).querySelectorAll('.part').forEach(p => p.onclick = e => {
+    e.stopPropagation(); S.blendTok = null;
+    p.classList.add('hl'); setTimeout(() => p.classList.remove('hl'), 500);
+    speak(p.dataset.p.toLowerCase(), {rate:0.7});
+  });
 }
 function onWrong(btn){
   S.mistake = true;
@@ -580,10 +627,10 @@ function onWrong(btn){
   sfxWrong(); speak('Coba lagi ya');
 }
 
-function bindOptions(isRight, sayFirst){
+function bindOptions(isRight, sayFirst, blendFn){
   app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
     if(S.locked) return;
-    isRight(b.dataset.v) ? onRight(b, sayFirst) : onWrong(b);
+    isRight(b.dataset.v) ? onRight(b, sayFirst, blendFn && blendFn(b)) : onWrong(b);
   });
 }
 
@@ -782,9 +829,8 @@ function rPickSound(st){
 
 // 3) Kata utuh diperkenalkan; bagian-bagiannya bisa disentuh
 function rIntroWord(st){
-  const word = st.parts
-    ? st.parts.map((p,i) => `<span class="part p${i%2}" data-p="${p}">${cs(p)}</span>`).join('')
-    : `<span class="part p0" data-p="${st.w}">${cs(st.w)}</span>`;
+  const parts = st.parts || partsOf(st.w);
+  const word = parts.map((p,i) => `<span class="part p${i%2}" data-p="${p}">${esc(cs(p))}</span>`).join('');
   const chars = st.parts && st.parts.every(p => SOUNDS[p]) ? `<div class="part-chars">${st.parts.map(p => `<span>${SOUNDS[p].ch}</span>`).join('')}</div>` : '';
   app.innerHTML = `${pbar()}
     <p class="prompt">${st.mon ? 'Kenalan dengan monster baru!' : st.parts ? 'Gabungkan bunyinya jadi kata!' : 'Kenalan dengan kata baru!'}</p>
@@ -793,12 +839,17 @@ function rIntroWord(st){
       <div class="big-emoji reveal" id="pic">❔</div>
       <button class="speak-btn" id="read">📖 Baca katanya</button>
     </div>${goBtn(true)}`;
-  speak(st.mon ? 'Siapa nama monster ini? Sentuh tombol baca' : st.parts ? 'Sentuh tiap bagian, lalu baca katanya' : 'Sentuh tombol baca');
-  app.querySelectorAll('.part').forEach(p => p.onclick = () => speak(st.parts ? p.dataset.p : st.w));
+  speak(st.mon ? 'Siapa nama monster ini? Sentuh tiap bagian, lalu baca' : 'Sentuh tiap bagian, lalu baca katanya');
+  bindParts();
+  const spans = [...app.querySelectorAll('.word-big .part')];
   $('#read').onclick = () => {
-    speak(st.w); const pic = $('#pic'); pic.innerHTML = window.pic(st.e);
-    pic.classList.remove('on'); void pic.offsetWidth; pic.classList.add('on');
-    beep([660,880],0.1,'triangle'); $('#go').classList.remove('hidden');
+    $('#read').disabled = true;
+    sayBlend(parts, st.w, spans, () => {
+      const pic = $('#pic'); if(!pic) return;
+      pic.innerHTML = window.pic(st.e);
+      pic.classList.remove('on'); void pic.offsetWidth; pic.classList.add('on');
+      beep([660,880],0.1,'triangle'); $('#go').classList.remove('hidden'); $('#read').disabled = false;
+    });
   };
   $('#go').onclick = nextStep;
 }
@@ -807,10 +858,12 @@ function rIntroWord(st){
 function rWordToPic(st){
   app.innerHTML = `${pbar()}
     <p class="prompt">Baca katanya, lalu pilih gambarnya!</p>
-    <div class="stage"><div class="word-big">${cs(st.w)}</div></div>
+    <div class="stage"><div class="word-big">${wordSpans(st.w)}</div>
+      <p class="hint">Sentuh tiap bagian untuk mendengar bunyinya</p></div>
     <div class="options pics">${st.opts.map(o => `<button class="opt pic" data-v="${o}">${pic(o)}</button>`).join('')}</div>`;
   speak('Ini gambar apa?');
-  bindOptions(v => v === st.e, st.w);
+  bindParts();
+  bindOptions(v => v === st.e, st.w, () => ({parts:partsOf(st.w), word:st.w, spans:[...app.querySelectorAll('.word-big .part')]}));
 }
 
 // 5) Lihat gambar → pilih kata
@@ -818,19 +871,21 @@ function rPicToWord(st){
   app.innerHTML = `${pbar()}
     <p class="prompt">Gambar apa ini? Pilih tulisannya!</p>
     <div class="stage"><div class="big-emoji">${pic(st.e)}</div></div>
-    <div class="options three">${st.opts.map(o => `<button class="opt word" data-v="${o}">${cs(o)}</button>`).join('')}</div>`;
+    <div class="options three">${st.opts.map(o => `<button class="opt word" data-v="${o}">${wordSpans(o,'ws')}</button>`).join('')}</div>`;
   speak('Gambar apa ini?');
-  bindOptions(v => v === st.w, st.w);
+  bindOptions(v => v === st.w, st.w, b => ({parts:partsOf(st.w), word:st.w, spans:[...b.querySelectorAll('.ws')]}));
 }
 
 // 6) Baca kalimat → pilih gambar
 function rSentence(st){
   app.innerHTML = `${pbar()}
     <p class="prompt">Baca kalimatnya, lalu pilih gambarnya!</p>
-    <div class="stage"><div class="sentence">${cs(st.s)}</div></div>
+    <div class="stage"><div class="sentence">${sentenceSpans(st.s)}</div>
+      <p class="hint">Sentuh kata untuk mendengar bunyinya</p></div>
     <div class="options three">${st.opts.map(o => `<button class="opt pic2" data-v="${o}">${pic(o)}</button>`).join('')}</div>`;
   speak('Baca kalimatnya');
-  bindOptions(v => v === st.e, st.s);
+  bindParts();
+  bindOptions(v => v === st.e, st.s, () => ({parts:st.s.split(' '), word:st.s, spans:[...app.querySelectorAll('.sentence .part')]}));
 }
 
 // 7) Halaman cerita: dibacakan sambil kata disorot; setiap kata bisa disentuh
@@ -1134,19 +1189,22 @@ function rEvolve(st){
     <p class="prompt" id="evoP">${esc(capW(F.name))} mau berevolusi!</p>
     <div class="stage">
       <div class="big-emoji evo-box" id="evo">${monImg(F.id)}</div>
-      <div class="word-big evo-name" id="evoName">${esc(cs(F.name))}</div>
+      <div class="word-big evo-name" id="evoName">${wordSpans(F.name)}</div>
       <button class="speak-btn" id="doEvo">✨ Evolusi!</button>
     </div>${goBtn(true)}`;
   speak(`${F.name} mau berevolusi! Sentuh tombol evolusi!`);
+  bindParts();
   $('#doEvo').onclick = () => {
     $('#doEvo').classList.add('hidden');
     const box = $('#evo'); box.classList.add('go');
     beep([440,550,660,880,1100],0.12,'triangle');
-    setTimeout(() => { box.innerHTML = monImg(T.id); $('#evoName').textContent = cs(T.name); $('#evoP').textContent = `${capW(F.name)} menjadi ${capW(T.name)}!`; }, 800);
+    setTimeout(() => { box.innerHTML = monImg(T.id); $('#evoName').innerHTML = wordSpans(T.name); bindParts(); $('#evoP').textContent = `${capW(F.name)} menjadi ${capW(T.name)}!`; }, 800);
     setTimeout(() => {
       box.classList.remove('go'); confetti(18);
-      speak(`${F.name} berevolusi menjadi ${T.name}!`);
-      $('#go').classList.remove('hidden');
+      sayBlend(partsOf(T.name), T.name, [...app.querySelectorAll('#evoName .part')], () => {
+        speak(`${F.name} berevolusi menjadi ${T.name}!`);
+        if($('#go')) $('#go').classList.remove('hidden');
+      });
     }, 1500);
   };
   $('#go').onclick = nextStep;
