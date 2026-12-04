@@ -186,6 +186,32 @@
   .avb{font-size:34px;background:#f6f1e4;border-radius:16px;width:58px;height:58px;border:3px solid transparent}
   .avb.on{border-color:var(--blue);background:#e3eeff}
   .center{text-align:center}
+
+  /* ---------- Monster Ayyub ---------- */
+  .mon{display:inline-block;width:1.25em;height:1.25em;vertical-align:middle}
+  .mon svg,.mon img{width:100%;height:100%;object-fit:contain;display:block}
+  .page-pic .mon{width:1.05em;height:1.05em}
+  .monster-btn{background:linear-gradient(135deg,#8338EC,#3A86FF);box-shadow:0 8px 0 #4b23a8}
+  .monster-btn:active{box-shadow:0 4px 0 #4b23a8}
+  .monster-btn .ic .mon{width:72px;height:72px}
+  .mon-row{font-size:70px;display:flex;justify-content:center;gap:4px}
+  .album{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;margin-bottom:20px}
+  .mcard{background:#fff;border-radius:24px;padding:12px 6px;border:4px solid;box-shadow:0 6px 0 #d9cdb0;font-size:20px}
+  .mcard-pic{font-size:80px;display:block;line-height:1}
+  .mcard b{display:block;margin-top:6px} .mcard small{color:var(--muted)}
+  .mcard.lock .mon{filter:brightness(0) opacity(.25)}
+  .mcard.evo{background:linear-gradient(180deg,#fff,#fff8e1)}
+  .mrow.evo{background:#fffaf0}
+  .evo-name{font-size:clamp(44px,12vw,72px)}
+  .evo-box.go{animation:evoflash 1.5s ease-in-out}
+  @keyframes evoflash{0%{filter:none;transform:scale(1)}35%{filter:brightness(2.6) drop-shadow(0 0 24px #fff);transform:scale(1.15) rotate(-6deg)}
+    55%{filter:brightness(3) drop-shadow(0 0 30px #FFBE0B);transform:scale(.85) rotate(6deg)}100%{filter:none;transform:scale(1)}}
+  .mset{display:grid;gap:12px}
+  .mrow{display:flex;gap:12px;align-items:center;background:#fff;border-radius:22px;padding:12px;box-shadow:0 4px 0 #eadfc6}
+  .mrow-pic{font-size:72px;flex:none;line-height:1}
+  .mrow-f{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+  .mrow-f label{font-size:14px;color:var(--muted)}
+  .mrow-f input,#child{font-family:inherit;font-size:17px;padding:8px 12px;border-radius:12px;border:2px solid #eadfc6;width:100%}
 </style>
 </head>
 <body>
@@ -311,6 +337,7 @@ function splitSounds(w){
 }
 
 function buildLevel(L){
+  if(L.stage.key === 'monster') return buildMonsterLevel(L);
   const steps = [];
   const idx = LEVELS.indexOf(L);
   const earlier = LEVELS.slice(0, idx);
@@ -491,6 +518,8 @@ function home(){
     <button class="who" id="who"><span class="av">${me().av}</span>${esc(me().name)} <small>ganti</small></button>
     <button class="adventure" id="adv"><span class="ic">🗺️</span>
       <span><b>Petualangan Membaca</b><small>Baca tanpa mengeja · lewat dongeng · ${LEVELS.length} level</small></span></button>
+    <button class="adventure monster-btn" id="mon"><span class="ic">${monImg(2)}</span>
+      <span><b>Monster ${esc(CHILD())}</b><small>Kenali monster, baca namanya, kumpulkan semuanya!</small></span></button>
     <h3 class="sec">Latihan lainnya</h3>
     <div class="menu">
       ${Object.entries(MODES).map(([k,m]) => `
@@ -506,6 +535,7 @@ function home(){
     Bintang dan kemajuan tiap anak tersimpan di perangkat ini.</p>`;
   app.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => start(b.dataset.mode));
   $('#adv').onclick = mapScreen;
+  $('#mon').onclick = monsterHome;
   $('#who').onclick = profiles;
   $('#caseBtn').onclick = () => { S.lower = !S.lower; store.set('lower',S.lower); home(); };
   $('#soundBtn').onclick = () => { S.sound = !S.sound; store.set('sound',S.sound); home(); if(S.sound) speak('Suara nyala'); };
@@ -709,7 +739,7 @@ function nextStep(){
   if(S.si >= S.steps.length) return levelDone();
   const st = S.steps[S.si];
   ({story:rStory, pickSound:rPickSound, introWord:rIntroWord, wordToPic:rWordToPic,
-    picToWord:rPicToWord, sentence:rSentence, page:rPage, question:rQuestion})[st.t](st);
+    picToWord:rPicToWord, sentence:rSentence, page:rPage, question:rQuestion, evolve:rEvolve})[st.t](st);
 }
 
 const pbar = () => `<div class="pbar"><i style="width:${Math.round(S.si / S.steps.length * 100)}%"></i></div>`;
@@ -755,18 +785,18 @@ function rIntroWord(st){
   const word = st.parts
     ? st.parts.map((p,i) => `<span class="part p${i%2}" data-p="${p}">${cs(p)}</span>`).join('')
     : `<span class="part p0" data-p="${st.w}">${cs(st.w)}</span>`;
-  const chars = st.parts ? `<div class="part-chars">${st.parts.map(p => `<span>${SOUNDS[p].ch}</span>`).join('')}</div>` : '';
+  const chars = st.parts && st.parts.every(p => SOUNDS[p]) ? `<div class="part-chars">${st.parts.map(p => `<span>${SOUNDS[p].ch}</span>`).join('')}</div>` : '';
   app.innerHTML = `${pbar()}
-    <p class="prompt">${st.parts ? 'Gabungkan bunyinya jadi kata!' : 'Kenalan dengan kata baru!'}</p>
+    <p class="prompt">${st.mon ? 'Kenalan dengan monster baru!' : st.parts ? 'Gabungkan bunyinya jadi kata!' : 'Kenalan dengan kata baru!'}</p>
     <div class="stage">
       <div class="word-big">${word}</div>${chars}
       <div class="big-emoji reveal" id="pic">❔</div>
       <button class="speak-btn" id="read">📖 Baca katanya</button>
     </div>${goBtn(true)}`;
-  speak(st.parts ? 'Sentuh tiap bagian, lalu baca katanya' : 'Sentuh tombol baca');
+  speak(st.mon ? 'Siapa nama monster ini? Sentuh tombol baca' : st.parts ? 'Sentuh tiap bagian, lalu baca katanya' : 'Sentuh tombol baca');
   app.querySelectorAll('.part').forEach(p => p.onclick = () => speak(st.parts ? p.dataset.p : st.w));
   $('#read').onclick = () => {
-    speak(st.w); const pic = $('#pic'); pic.textContent = st.e;
+    speak(st.w); const pic = $('#pic'); pic.innerHTML = window.pic(st.e);
     pic.classList.remove('on'); void pic.offsetWidth; pic.classList.add('on');
     beep([660,880],0.1,'triangle'); $('#go').classList.remove('hidden');
   };
@@ -778,7 +808,7 @@ function rWordToPic(st){
   app.innerHTML = `${pbar()}
     <p class="prompt">Baca katanya, lalu pilih gambarnya!</p>
     <div class="stage"><div class="word-big">${cs(st.w)}</div></div>
-    <div class="options pics">${st.opts.map(o => `<button class="opt pic" data-v="${o}">${o}</button>`).join('')}</div>`;
+    <div class="options pics">${st.opts.map(o => `<button class="opt pic" data-v="${o}">${pic(o)}</button>`).join('')}</div>`;
   speak('Ini gambar apa?');
   bindOptions(v => v === st.e, st.w);
 }
@@ -787,7 +817,7 @@ function rWordToPic(st){
 function rPicToWord(st){
   app.innerHTML = `${pbar()}
     <p class="prompt">Gambar apa ini? Pilih tulisannya!</p>
-    <div class="stage"><div class="big-emoji">${st.e}</div></div>
+    <div class="stage"><div class="big-emoji">${pic(st.e)}</div></div>
     <div class="options three">${st.opts.map(o => `<button class="opt word" data-v="${o}">${cs(o)}</button>`).join('')}</div>`;
   speak('Gambar apa ini?');
   bindOptions(v => v === st.w, st.w);
@@ -798,7 +828,7 @@ function rSentence(st){
   app.innerHTML = `${pbar()}
     <p class="prompt">Baca kalimatnya, lalu pilih gambarnya!</p>
     <div class="stage"><div class="sentence">${cs(st.s)}</div></div>
-    <div class="options three">${st.opts.map(o => `<button class="opt pic2" data-v="${o}">${o}</button>`).join('')}</div>`;
+    <div class="options three">${st.opts.map(o => `<button class="opt pic2" data-v="${o}">${pic(o)}</button>`).join('')}</div>`;
   speak('Baca kalimatnya');
   bindOptions(v => v === st.e, st.s);
 }
@@ -809,7 +839,7 @@ function rPage(st){
   app.innerHTML = `${pbar()}
     ${st.demo ? '<p class="prompt">Dengarkan dulu, lalu ikut membaca!</p>' : ''}
     <div class="stage">
-      <div class="page-pic">${st.e}</div>
+      <div class="page-pic">${pic(st.e)}</div>
       <div class="page-text">${words.map(w => `<span class="w">${esc(w)}</span>`).join(' ')}</div>
       <p class="hint">Sentuh kata untuk mendengarnya</p>
     </div>
@@ -829,7 +859,7 @@ function rQuestion(st){
   app.innerHTML = `${pbar()}
     <div class="stage"><div class="sentence" style="font-size:clamp(28px,7vw,42px)">${esc(st.q)}</div>
       <button class="speak-btn" id="say">🔊 Dengar pertanyaan</button></div>
-    <div class="options pics">${st.opts.map(o => `<button class="opt pic" data-v="${o}">${o}</button>`).join('')}</div>`;
+    <div class="options pics">${st.opts.map(o => `<button class="opt pic" data-v="${o}">${pic(o)}</button>`).join('')}</div>`;
   speak(st.q);
   $('#say').onclick = () => speak(st.q);
   bindOptions(v => v === st.a);
@@ -839,7 +869,8 @@ function levelDone(){
   const L = S.level, q = S.quizN, n = S.score;
   const pass = n >= Math.ceil(q * 0.6);
   const rating = n / q >= 0.9 ? 3 : n / q >= 0.75 ? 2 : 1;
-  const i = LEVELS.indexOf(L), nextL = LEVELS[i+1];
+  const list = L.list || LEVELS, back = L.back || mapScreen;
+  const i = list.indexOf(L), nextL = list[i+1];
   if(pass){ me().lv[L.id] = Math.max(me().lv[L.id] || 0, rating); saveP(); }
   app.innerHTML = `
     <div class="finish">
@@ -850,14 +881,14 @@ function levelDone(){
       <div class="row">
         ${pass && nextL ? '<button class="big-btn c-pink" id="nx">Level berikutnya ▶</button>' : ''}
         <button class="big-btn c-green" id="again">🔁 Ulangi</button>
-        <button class="big-btn c-blue" id="map">🗺️ Peta</button>
+        <button class="big-btn c-blue" id="map">${L.back ? '👾 Monster' : '🗺️ Peta'}</button>
       </div>
     </div>`;
   confetti(pass ? 30 : 6);
   speak(pass ? `Hebat! Level ${L.title} selesai.` : 'Hampir berhasil. Ayo coba sekali lagi.');
   if($('#nx')) $('#nx').onclick = () => runLevel(nextL);
   $('#again').onclick = () => runLevel(L);
-  $('#map').onclick = mapScreen;
+  $('#map').onclick = back;
 }
 
 /* =================== PROFIL ANAK =================== */
@@ -898,8 +929,320 @@ function profiles(){
   };
 }
 
+/* =================== MONSTER AYYUB =================== */
+// 12 monster orisinal + 12 evolusinya. Nama 3 suku kata terbuka supaya mudah dibaca tanpa mengeja.
+const MON_TYPES = {
+  api:  {label:'Api',   ic:'🔥', c:'#FF7B54', c2:'#E8432E', d:'#B53A1F', acc:'#FFBE0B'},
+  air:  {label:'Air',   ic:'💧', c:'#4EA8DE', c2:'#2F7FD0', d:'#1F5E8F', acc:'#BDE0FE'},
+  daun: {label:'Daun',  ic:'🍃', c:'#57CC99', c2:'#2FAE72', d:'#23784F', acc:'#B7E4C7'},
+  petir:{label:'Petir', ic:'⚡', c:'#FFC43D', c2:'#F7A600', d:'#A06F00', acc:'#FFF3B0'}
+};
+// body: round/tall/wide/pear · parts: crest, tail, wings, horns, ears, spikes, antenna, shell
+// eye: 0 bulat, 1 senyum, 2 besar berkilau, 3 satu mata · mouth: 0 senyum, 1 taring, 2 "o", 3 tertawa
+const MON_BASE = [
+  {id:1, name:'kobara', type:'api',   body:'round', parts:['crest','tail'],               eye:0, mouth:0},
+  {id:2, name:'pijaru', type:'api',   body:'tall',  parts:['ears','tail'],                eye:1, mouth:1},
+  {id:3, name:'suluto', type:'api',   body:'wide',  parts:['spikes','tail'],              eye:3, mouth:2},
+  {id:4, name:'siramu', type:'air',   body:'tall',  parts:['crest','tail'],               eye:0, mouth:0},
+  {id:5, name:'tetesa', type:'air',   body:'round', parts:['antenna','tail'],             eye:1, mouth:2},
+  {id:6, name:'biruna', type:'air',   body:'pear',  parts:['ears','shell'],               eye:2, mouth:0},
+  {id:7, name:'hijamo', type:'daun',  body:'wide',  parts:['crest','shell'],              eye:0, mouth:0},
+  {id:8, name:'tunasi', type:'daun',  body:'pear',  parts:['antenna','tail'],             eye:1, mouth:3},
+  {id:9, name:'pohira', type:'daun',  body:'round', parts:['horns','tail'],               eye:3, mouth:0},
+  {id:10,name:'kilato', type:'petir', body:'round', parts:['crest','tail'],               eye:1, mouth:0},
+  {id:11,name:'geledu', type:'petir', body:'tall',  parts:['antenna','shell'],            eye:0, mouth:2},
+  {id:12,name:'petira', type:'petir', body:'wide',  parts:['ears','tail'],                eye:2, mouth:1},
+  // evolusi
+  {id:13,name:'ragapi', type:'api',   body:'round', parts:['crest','tail','wings','horns'],  eye:2, mouth:1, evo:true, from:1},
+  {id:14,name:'jaruma', type:'api',   body:'tall',  parts:['ears','tail','wings'],           eye:0, mouth:3, evo:true, from:2},
+  {id:15,name:'tolasu', type:'api',   body:'wide',  parts:['spikes','tail','wings'],         eye:3, mouth:1, evo:true, from:3},
+  {id:16,name:'murasi', type:'air',   body:'tall',  parts:['crest','tail','wings'],          eye:2, mouth:1, evo:true, from:4},
+  {id:17,name:'tesaro', type:'air',   body:'round', parts:['antenna','tail','shell'],        eye:0, mouth:3, evo:true, from:5},
+  {id:18,name:'nabiru', type:'air',   body:'pear',  parts:['ears','shell','tail','wings'],   eye:2, mouth:1, evo:true, from:6},
+  {id:19,name:'hijora', type:'daun',  body:'wide',  parts:['crest','shell','tail','wings'],  eye:0, mouth:1, evo:true, from:7},
+  {id:20,name:'sinatu', type:'daun',  body:'pear',  parts:['antenna','tail','wings','shell'],eye:2, mouth:3, evo:true, from:8},
+  {id:21,name:'hiropa', type:'daun',  body:'round', parts:['horns','tail','shell','wings'],  eye:3, mouth:1, evo:true, from:9},
+  {id:22,name:'latoki', type:'petir', body:'round', parts:['crest','tail','wings'],          eye:2, mouth:1, evo:true, from:10},
+  {id:23,name:'dugela', type:'petir', body:'tall',  parts:['antenna','shell','tail','wings'],eye:0, mouth:3, evo:true, from:11},
+  {id:24,name:'tirago', type:'petir', body:'wide',  parts:['ears','spikes','tail','wings'],  eye:2, mouth:1, evo:true, from:12}
+];
+const MON_ACTS = [['bobo','😴'],['makan','🍚'],['lari','💨'],['mandi','🛁'],['minum susu','🥛'],['main bola','⚽'],['baca buku','📖']];
+const EVO_ACTS = [['terbang','☁️'],['lompat','⬆️'],['menari','🎵'],['berenang','🌊'],['lari cepat','💨']];
+
+let MONOV = store.get('monOv', {});            // nama & link gambar yang diubah orang tua
+const CHILD = () => store.get('monChild', 'Ayyub');
+function MON(id){
+  const b = MON_BASE.find(m => m.id === +id), o = MONOV[id] || {};
+  return Object.assign({}, b, {name: o.name || b.name, img: o.img || ''});
+}
+const capW = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+// pecah kata menjadi suku kata (untuk nama yang diganti sendiri)
+function syllabify(w){
+  w = String(w).toLowerCase().replace(/[^a-z]/g,'');
+  const V = 'aiueo', out = []; let i = 0, cur = '';
+  while(i < w.length){
+    cur += w[i];
+    if(V.includes(w[i])){
+      let j = i + 1; while(j < w.length && !V.includes(w[j])) j++;
+      const cons = w.slice(i+1, j);
+      if(j >= w.length){ out.push(cur + cons); return out; }
+      let take = cons.length <= 1 ? 0 : cons.length - 1;
+      if(cons.length >= 2 && /(ng|ny)$/.test(cons)) take = cons.length - 2;
+      out.push(cur + cons.slice(0, take)); cur = ''; i = i + 1 + take; continue;
+    }
+    i++;
+  }
+  if(cur) out.push(cur);
+  return out.length ? out : [w];
+}
+
+// Link Google Drive diubah otomatis menjadi link gambar langsung
+function fixImgUrl(u){
+  u = String(u || '').trim();
+  if(!/^https?:\/\//i.test(u)) return '';
+  const g = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);
+  if(g) return `https://drive.google.com/thumbnail?id=${g[1]}&sz=w800`;
+  return u;
+}
+
+/* ---- Gambar monster (SVG orisinal) ---- */
+function monCrest(type, a, d){
+  const sw = `stroke="${d}" stroke-width="3.5" stroke-linejoin="round"`;
+  return {
+    api:  `<path d="M80 10 C98 30 104 42 94 60 C90 48 86 46 80 56 C74 46 70 48 66 60 C56 42 62 30 80 10Z" fill="${a}" ${sw}/>`,
+    air:  `<path d="M80 10 C94 30 100 42 100 52 A20 20 0 0 1 60 52 C60 42 66 30 80 10Z" fill="${a}" ${sw}/>`,
+    daun: `<path d="M80 58 C58 48 58 20 90 10 C102 34 100 50 80 58Z" fill="${a}" ${sw}/><path d="M80 58 L88 24" stroke="${d}" stroke-width="3"/>`,
+    petir:`<path d="M56 64 L44 22 L60 38 L56 10 L72 58Z" fill="${a}" ${sw}/><path d="M104 64 L116 22 L100 38 L104 10 L88 58Z" fill="${a}" ${sw}/>`
+  }[type];
+}
+function monTailTip(type, a, d){
+  const sw = `stroke="${d}" stroke-width="3" stroke-linejoin="round"`;
+  return {
+    api:  `<path d="M146 70 C158 84 160 94 152 106 C150 98 146 98 146 106 C142 98 138 100 138 106 C132 92 136 82 146 70Z" fill="${a}" ${sw}/>`,
+    air:  `<path d="M146 106 L130 80 Q144 84 148 94 Q152 80 158 74 Z" fill="${a}" ${sw}/>`,
+    daun: `<path d="M146 106 C130 94 134 72 154 66 C160 84 156 98 146 106Z" fill="${a}" ${sw}/>`,
+    petir:`<path d="M146 108 L136 88 L146 90 L140 68 L158 94 L148 92 L152 108Z" fill="${a}" ${sw}/>`
+  }[type];
+}
+function monsterSVG(m){
+  const T = MON_TYPES[m.type], d = T.d, c = m.evo ? T.c2 : T.c, a = T.acc;
+  const P = new Set(m.parts), sw = `stroke="${d}" stroke-width="3.5" stroke-linejoin="round"`;
+  const top = {round:54, tall:46, wide:66, pear:50}[m.body];
+  let back = '', head = '';
+  if(m.evo) back += `<circle cx="80" cy="96" r="78" fill="${T.c}" opacity=".16"/><circle cx="80" cy="96" r="62" fill="${a}" opacity=".3"/>`;
+  if(P.has('wings')) back += `<path d="M42 92 Q2 54 8 108 Q22 100 26 114 Q34 102 44 110Z" fill="${a}" ${sw}/><path d="M118 92 Q158 54 152 108 Q138 100 134 114 Q126 102 116 110Z" fill="${a}" ${sw}/>`;
+  if(P.has('tail')) back += `<path d="M110 132 Q150 138 146 102" fill="none" stroke="${d}" stroke-width="16" stroke-linecap="round"/>
+      <path d="M110 132 Q150 138 146 102" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round"/>` + monTailTip(m.type, a, d);
+  if(P.has('crest'))  head += monCrest(m.type, a, d);
+  if(P.has('ears'))   head += `<circle cx="46" cy="62" r="15" fill="${c}" ${sw}/><circle cx="46" cy="62" r="7" fill="#FF8FAB"/><circle cx="114" cy="62" r="15" fill="${c}" ${sw}/><circle cx="114" cy="62" r="7" fill="#FF8FAB"/>`;
+  if(P.has('horns'))  head += `<path d="M60 62 Q46 34 62 22 Q62 42 74 58Z" fill="#FFF6E0" ${sw}/><path d="M100 62 Q114 34 98 22 Q98 42 86 58Z" fill="#FFF6E0" ${sw}/>`;
+  if(P.has('spikes')) head += `<path d="M54 66 L62 38 L72 60 L80 28 L88 60 L98 38 L106 66Z" fill="${a}" ${sw}/>`;
+  if(P.has('antenna'))head += `<path d="M70 60 Q64 34 52 24" fill="none" stroke="${d}" stroke-width="3.5"/><circle cx="52" cy="24" r="7" fill="${a}" ${sw}/>
+      <path d="M90 60 Q96 34 108 24" fill="none" stroke="${d}" stroke-width="3.5"/><circle cx="108" cy="24" r="7" fill="${a}" ${sw}/>`;
+  const body = {
+    round:`<ellipse cx="80" cy="100" rx="54" ry="46" fill="${c}" stroke="${d}" stroke-width="4"/>`,
+    tall: `<rect x="34" y="46" width="92" height="100" rx="46" fill="${c}" stroke="${d}" stroke-width="4"/>`,
+    wide: `<ellipse cx="80" cy="106" rx="64" ry="40" fill="${c}" stroke="${d}" stroke-width="4"/>`,
+    pear: `<path d="M80 50 C112 50 126 90 130 116 C134 142 112 148 80 148 C48 148 26 142 30 116 C34 90 48 50 80 50Z" fill="${c}" stroke="${d}" stroke-width="4"/>`
+  }[m.body];
+  const arms = `<ellipse cx="26" cy="112" rx="10" ry="16" fill="${c}" stroke="${d}" stroke-width="4" transform="rotate(25 26 112)"/>
+    <ellipse cx="134" cy="112" rx="10" ry="16" fill="${c}" stroke="${d}" stroke-width="4" transform="rotate(-25 134 112)"/>`;
+  const tummy = P.has('shell')
+    ? `<ellipse cx="80" cy="124" rx="32" ry="19" fill="${a}" ${sw}/><path d="M58 118 L102 118 M56 129 L104 129 M80 106 L80 142" stroke="${d}" stroke-width="2.5" opacity=".55"/>`
+    : `<ellipse cx="80" cy="128" rx="24" ry="12" fill="#fff" opacity=".35"/>`;
+  const feet = `<ellipse cx="60" cy="149" rx="14" ry="8" fill="${d}"/><ellipse cx="100" cy="149" rx="14" ry="8" fill="${d}"/>`;
+  const cheeks = `<circle cx="46" cy="108" r="7" fill="#FF8FAB" opacity=".7"/><circle cx="114" cy="108" r="7" fill="#FF8FAB" opacity=".7"/>`;
+  const ink = '#2B2D42';
+  const eyes = [
+    `<circle cx="62" cy="92" r="11" fill="#fff" stroke="${d}" stroke-width="3"/><circle cx="64" cy="94" r="6" fill="${ink}"/><circle cx="66" cy="91" r="2" fill="#fff"/>
+     <circle cx="98" cy="92" r="11" fill="#fff" stroke="${d}" stroke-width="3"/><circle cx="100" cy="94" r="6" fill="${ink}"/><circle cx="102" cy="91" r="2" fill="#fff"/>`,
+    `<path d="M52 95 Q62 82 72 95" stroke="${ink}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M88 95 Q98 82 108 95" stroke="${ink}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    `<circle cx="61" cy="91" r="14" fill="#fff" stroke="${d}" stroke-width="3"/><circle cx="63" cy="93" r="9" fill="${ink}"/><circle cx="66" cy="89" r="3.5" fill="#fff"/><circle cx="60" cy="97" r="1.8" fill="#fff"/>
+     <circle cx="99" cy="91" r="14" fill="#fff" stroke="${d}" stroke-width="3"/><circle cx="101" cy="93" r="9" fill="${ink}"/><circle cx="104" cy="89" r="3.5" fill="#fff"/><circle cx="98" cy="97" r="1.8" fill="#fff"/>`,
+    `<circle cx="80" cy="88" r="18" fill="#fff" stroke="${d}" stroke-width="3"/><circle cx="82" cy="90" r="10" fill="${ink}"/><circle cx="86" cy="85" r="3.5" fill="#fff"/>`
+  ][m.eye];
+  const brows = !m.evo ? '' : m.eye === 3
+    ? `<path d="M62 66 Q80 58 98 66" stroke="${ink}" stroke-width="5" fill="none" stroke-linecap="round"/>`
+    : `<path d="M48 72 L72 79" stroke="${ink}" stroke-width="5" stroke-linecap="round"/><path d="M112 72 L88 79" stroke="${ink}" stroke-width="5" stroke-linecap="round"/>`;
+  const mouth = [
+    `<path d="M68 111 Q80 124 92 111" stroke="${ink}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    `<path d="M68 111 Q80 124 92 111" stroke="${ink}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M84 116 L87 124 L90 115Z" fill="#fff" stroke="${ink}" stroke-width="1.5"/>`,
+    `<ellipse cx="80" cy="116" rx="7" ry="8" fill="#7A1F2B" stroke="${ink}" stroke-width="2.5"/>`,
+    `<path d="M65 110 Q80 130 95 110Z" fill="#7A1F2B" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/><ellipse cx="80" cy="120" rx="6" ry="4" fill="#FF8FAB"/>`
+  ][m.mouth];
+  const inner = back + `<g transform="translate(0 ${top-54})">${head}</g>` + arms + body + tummy + feet + cheeks + eyes + brows + mouth;
+  return `<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">${m.evo ? inner : `<g transform="translate(12 22) scale(.85)">${inner}</g>`}</svg>`;
+}
+
+function monImg(id){
+  const m = MON(id);
+  if(m.img) return `<span class="mon"><img src="${esc(m.img)}" alt="${esc(m.name)}" referrerpolicy="no-referrer" onerror="monFail(this,${m.id})"></span>`;
+  return `<span class="mon">${monsterSVG(m)}</span>`;
+}
+function monFail(el, id){ if(el.parentNode) el.parentNode.innerHTML = monsterSVG(MON(id)); }
+
+// Gambar: emoji biasa, atau token "m:3" untuk monster; beberapa gambar dipisah "|"
+function pic(v){ return String(v).split('|').map(x => x.startsWith('m:') ? monImg(x.slice(2)) : x).join(''); }
+
+/* ---- Level: tiap tipe punya level dasar lalu level evolusi ---- */
+const MSTAGE = {key:'monster', ic:'👾', title:'Monster Ayyub'};
+const MLEVELS = Object.keys(MON_TYPES).flatMap((t,i) => [
+  {id:'m'+(i+1), title:'Monster ' + MON_TYPES[t].label, type:t, stage:MSTAGE},
+  {id:'e'+(i+1), title:'Evolusi ' + MON_TYPES[t].label, type:t, evo:true, stage:MSTAGE}
+]);
+MLEVELS.forEach(L => { L.list = MLEVELS; L.back = monsterHome; });
+const mOpen = i => S.teacher || i === 0 || me().lv[MLEVELS[i-1].id] !== undefined;
+const monLevelOf = m => MLEVELS.find(L => L.type === m.type && !!L.evo === !!m.evo);
+const monGot = id => S.teacher || me().lv[monLevelOf(MON(id)).id] !== undefined;
+
+function buildMonsterLevel(L){
+  const tok = m => 'm:' + m.id, steps = [];
+  const ms = MON_BASE.filter(m => m.type === L.type && !!m.evo === !!L.evo).map(m => MON(m.id));
+  const toks = ms.map(tok);
+  if(L.evo) ms.forEach(m => steps.push({t:'evolve', from:m.from, to:m.id}));
+  ms.forEach(m => steps.push({t:'introWord', w:m.name, e:tok(m), parts:syllabify(m.name), mon:true}));
+  shuffle(ms).forEach(m => {
+    const other = tok(shuffle(ms.filter(x => x.id !== m.id))[0]);
+    const opts = L.evo ? [tok(m), 'm:' + m.from, other] : toks;   // evolusi: bedakan dengan bentuk asalnya
+    steps.push({t:'wordToPic', w:m.name, e:tok(m), quiz:true, opts:shuffle(opts)});
+  });
+  shuffle(ms).forEach(m => {
+    const other = shuffle(ms.filter(x => x.id !== m.id))[0].name;
+    const opts = L.evo ? [m.name, MON(m.from).name, other] : ms.map(x => x.name);
+    steps.push({t:'picToWord', w:m.name, e:tok(m), quiz:true, opts:shuffle(opts)});
+  });
+  let acts;
+  if(L.evo){
+    const pool = shuffle(EVO_ACTS); acts = [];
+    ms.forEach(m => { const k = pool.findIndex(a => a[0] !== 'terbang' || m.parts.includes('wings')); acts.push(pool.splice(k,1)[0]); });
+    steps.push({t:'page', s:`${CHILD()} senang sekali.`, e:'🧒|🎉'});
+  } else {
+    acts = shuffle(MON_ACTS).slice(0,3);
+    steps.push({t:'page', s:`${CHILD()} punya teman baru.`, e:toks.join('|')});
+  }
+  ms.forEach((m,i) => steps.push({t:'page', s:`${capW(m.name)} ${acts[i][0]}.`, e:tok(m) + '|' + acts[i][1]}));
+  const k = Math.floor(Math.random() * ms.length);
+  steps.push({t:'question', q:`Siapa yang ${acts[k][0]}?`, a:toks[k], quiz:true, opts:shuffle(toks)});
+  return steps;
+}
+
+// Langkah evolusi: monster bersinar lalu berubah bentuk
+function rEvolve(st){
+  const F = MON(st.from), T = MON(st.to);
+  app.innerHTML = `${pbar()}
+    <p class="prompt" id="evoP">${esc(capW(F.name))} mau berevolusi!</p>
+    <div class="stage">
+      <div class="big-emoji evo-box" id="evo">${monImg(F.id)}</div>
+      <div class="word-big evo-name" id="evoName">${esc(cs(F.name))}</div>
+      <button class="speak-btn" id="doEvo">✨ Evolusi!</button>
+    </div>${goBtn(true)}`;
+  speak(`${F.name} mau berevolusi! Sentuh tombol evolusi!`);
+  $('#doEvo').onclick = () => {
+    $('#doEvo').classList.add('hidden');
+    const box = $('#evo'); box.classList.add('go');
+    beep([440,550,660,880,1100],0.12,'triangle');
+    setTimeout(() => { box.innerHTML = monImg(T.id); $('#evoName').textContent = cs(T.name); $('#evoP').textContent = `${capW(F.name)} menjadi ${capW(T.name)}!`; }, 800);
+    setTimeout(() => {
+      box.classList.remove('go'); confetti(18);
+      speak(`${F.name} berevolusi menjadi ${T.name}!`);
+      $('#go').classList.remove('hidden');
+    }, 1500);
+  };
+  $('#go').onclick = nextStep;
+}
+
+function monsterHome(){
+  stopAll(); S.mode = 'monster'; setTitle('👾 Monster Ayyub');
+  app.innerHTML = `
+    <div class="center"><div class="mon-row">${[2,13,6,23].map(monImg).join('')}</div>
+      <h2 style="margin:4px 0">Monster ${esc(CHILD())}</h2>
+      <p class="stage-d">Kenalan dengan monster, baca namanya, lalu bantu mereka berevolusi!</p></div>
+    <div class="nodes">${MLEVELS.map((L,i) => {
+      const best = me().lv[L.id], open = mOpen(i), T = MON_TYPES[L.type];
+      const cls = best !== undefined ? 'done' : open ? 'open' : 'locked';
+      return `<button class="node ${cls}" data-i="${i}" ${open ? '' : 'disabled'}>
+        <span class="n" style="${cls === 'locked' ? '' : 'background:' + (L.evo ? T.c2 : T.c)}">${open ? (L.evo ? '✨' : T.ic) : '🔒'}</span>${L.title}
+        <span class="st">${starsTxt(best)}</span></button>`;
+    }).join('')}</div>
+    <div class="row-btns" style="margin-top:22px">
+      <button class="big-btn c-purple" id="album">📒 Album Monster</button>
+      <button class="big-btn c-blue" id="mset">⚙️ Atur Gambar & Nama</button>
+    </div>`;
+  app.querySelectorAll('.node').forEach(b => b.onclick = () => { if(!b.disabled) runLevel(MLEVELS[+b.dataset.i]); });
+  $('#album').onclick = monsterAlbum;
+  $('#mset').onclick = monsterSettings;
+  speak(`Ayo kenalan dengan monster, ${CHILD()}!`);
+}
+
+function monsterAlbum(){
+  stopAll(); S.mode = 'monster'; setTitle('📒 Album Monster');
+  // urutan: monster dasar di kiri, evolusinya di kanan
+  const order = MON_BASE.filter(m => !m.evo).flatMap(b => [b, MON_BASE.find(e => e.from === b.id)]);
+  const n = MON_BASE.filter(m => monGot(m.id)).length;
+  app.innerHTML = `<p class="prompt">Koleksi ${esc(CHILD())}: ${n} dari ${MON_BASE.length} monster</p>
+    <div class="album">${order.map(b => { const m = MON(b.id), T = MON_TYPES[m.type], g = monGot(m.id);
+      return `<button class="mcard ${g ? '' : 'lock'} ${m.evo ? 'evo' : ''}" data-id="${m.id}" style="border-color:${m.evo ? T.c2 : T.c}">
+        <span class="mcard-pic">${monImg(m.id)}</span>
+        <b>${g ? esc(cs(m.name)) : '???'}</b><small>${T.ic} ${T.label}${m.evo ? ' · ✨ Evolusi' : ''}</small></button>`; }).join('')}</div>
+    <div class="row-btns"><button class="big-btn c-blue" id="back">◀ Kembali</button></div>`;
+  app.querySelectorAll('.mcard').forEach(b => b.onclick = () => {
+    if(b.classList.contains('lock')){ speak('Selesaikan levelnya dulu ya'); return; }
+    speak(MON(b.dataset.id).name); b.style.animation = 'pop .4s'; setTimeout(() => b.style.animation = '', 450);
+  });
+  $('#back').onclick = monsterHome;
+}
+
+function monsterSettings(){
+  stopAll(); S.mode = 'monster'; setTitle('⚙️ Atur Monster');
+  const order = MON_BASE.filter(m => !m.evo).flatMap(b => [b, MON_BASE.find(e => e.from === b.id)]);
+  app.innerHTML = `
+    <div class="add-box" style="text-align:left">
+      <b>Nama anak di cerita</b>
+      <input id="child" value="${esc(CHILD())}" maxlength="14" style="max-width:none;margin-top:6px">
+    </div>
+    <p class="note" style="text-align:left">Tempel link gambar di kolom tiap monster, lalu tekan <b>Simpan</b>.
+      Link harus langsung ke gambar (biasanya berakhiran .jpg / .png). Link berbagi Google Drive otomatis diubah,
+      asalkan aksesnya "Siapa saja yang memiliki link". Kosongkan kolom untuk kembali ke gambar bawaan.</p>
+    <div class="mset">${order.map(b => { const m = MON(b.id), T = MON_TYPES[m.type];
+      return `<div class="mrow ${m.evo ? 'evo' : ''}" data-id="${m.id}">
+        <span class="mrow-pic">${monImg(m.id)}</span>
+        <div class="mrow-f">
+          <label>${T.ic} ${m.evo ? '✨ Evolusi dari ' + esc(MON(m.from).name) + ' · ' : ''}Nama</label><input class="mname" value="${esc(m.name)}" maxlength="16">
+          <label>🔗 Link gambar</label><input class="murl" value="${esc(m.img)}" placeholder="https://..." inputmode="url">
+        </div></div>`; }).join('')}</div>
+    <div class="row-btns" style="margin-top:16px">
+      <button class="big-btn c-green" id="save">💾 Simpan</button>
+      <button class="big-btn c-blue" id="back">◀ Kembali</button>
+    </div>`;
+  app.querySelectorAll('.mrow').forEach(r => {
+    const id = r.dataset.id, u = r.querySelector('.murl'), picEl = r.querySelector('.mrow-pic');
+    u.oninput = () => {
+      const url = fixImgUrl(u.value);
+      picEl.innerHTML = url ? `<span class="mon"><img src="${esc(url)}" referrerpolicy="no-referrer" onerror="monFail(this,${id})"></span>`
+                            : `<span class="mon">${monsterSVG(MON_BASE.find(m => m.id === +id))}</span>`;
+    };
+  });
+  $('#save').onclick = () => {
+    const nm = $('#child').value.trim(); store.set('monChild', nm || 'Ayyub');
+    app.querySelectorAll('.mrow').forEach(r => {
+      const id = r.dataset.id, base = MON_BASE.find(m => m.id === +id);
+      const name = r.querySelector('.mname').value.trim().toLowerCase().replace(/[^a-z ]/g,'');
+      const img = fixImgUrl(r.querySelector('.murl').value);
+      const o = {};
+      if(name && name !== base.name) o.name = name;
+      if(img) o.img = img;
+      if(Object.keys(o).length) MONOV[id] = o; else delete MONOV[id];
+    });
+    store.set('monOv', MONOV);
+    toast('Tersimpan!'); sfxRight();
+    setTimeout(monsterSettings, 700);
+  };
+  $('#back').onclick = monsterHome;
+}
+
 /* ---------------- MULAI ---------------- */
-$('#homeBtn').onclick = () => S.mode === 'level' ? mapScreen() : home();
+$('#homeBtn').onclick = () => S.mode === 'level' ? (S.level.back || mapScreen)() : home();
 updateStars();
 home();
 </script>
