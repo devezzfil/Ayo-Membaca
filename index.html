@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="description" content="Ayo Membaca! Game edukasi belajar membaca untuk anak TK: kenal huruf, suku kata, tebak gambar, dan susun kata.">
+<title>Ayo Membaca! – Game Belajar Membaca Anak TK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFF8E7; --ink:#2B2D42; --muted:#6b6f85;
+    --blue:#3A86FF; --pink:#FF5D8F; --yellow:#FFBE0B; --green:#2EC4B6;
+    --orange:#FB8500; --purple:#8338EC; --red:#EF476F; --ok:#06D6A0;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:'Fredoka',system-ui,-apple-system,'Segoe UI',sans-serif;
+    background:var(--bg); color:var(--ink); user-select:none; -webkit-user-select:none;
+    background-image:radial-gradient(circle at 10% 10%,#ffe9b3 0 60px,transparent 61px),
+                     radial-gradient(circle at 92% 85%,#d7ecff 0 90px,transparent 91px);
+    background-attachment:fixed;
+  }
+  button{font-family:inherit;cursor:pointer;border:none;color:inherit}
+
+  /* ---------- Top bar ---------- */
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;
+       padding:12px 16px;max-width:900px;margin:0 auto}
+  .icon-btn{width:54px;height:54px;border-radius:18px;background:#fff;font-size:26px;
+            box-shadow:0 4px 0 #e6dcc4;transition:transform .1s}
+  .icon-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #e6dcc4}
+  .stars{background:#fff;border-radius:18px;padding:10px 16px;font-size:24px;font-weight:700;
+         box-shadow:0 4px 0 #e6dcc4;display:flex;align-items:center;gap:6px}
+  .bar-title{font-size:22px;font-weight:700;text-align:center;flex:1}
+
+  main{max-width:900px;margin:0 auto;padding:0 16px 40px}
+
+  /* ---------- Home ---------- */
+  .hero{text-align:center;margin:6px 0 18px}
+  .mascot{font-size:84px;display:inline-block;animation:bob 2.4s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-10px) rotate(-4deg)}}
+  .hero h1{font-size:clamp(36px,8vw,56px);margin:4px 0 0;letter-spacing:1px}
+  .hero h1 span:nth-child(1){color:var(--pink)} .hero h1 span:nth-child(2){color:var(--blue)}
+  .hero p{margin:6px 0 0;color:var(--muted);font-size:18px}
+
+  .menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+  .menu-btn{border-radius:28px;padding:20px 12px;color:#fff;text-align:center;
+            font-size:22px;font-weight:700;transition:transform .12s;position:relative}
+  .menu-btn .ic{font-size:54px;display:block;margin-bottom:6px}
+  .menu-btn small{display:block;font-weight:400;font-size:15px;opacity:.95;margin-top:4px}
+  .menu-btn:active{transform:translateY(4px) scale(.98)}
+  .c-blue{background:var(--blue);box-shadow:0 7px 0 #2563c9}
+  .c-pink{background:var(--pink);box-shadow:0 7px 0 #d63f6f}
+  .c-green{background:var(--green);box-shadow:0 7px 0 #1d978c}
+  .c-orange{background:var(--orange);box-shadow:0 7px 0 #c46700}
+  .c-purple{background:var(--purple);box-shadow:0 7px 0 #6224be}
+
+  .settings{display:flex;justify-content:center;gap:12px;margin-top:22px;flex-wrap:wrap}
+  .pill{background:#fff;border-radius:999px;padding:12px 20px;font-size:18px;font-weight:600;
+        box-shadow:0 4px 0 #e6dcc4}
+  .pill:active{transform:translateY(3px);box-shadow:0 1px 0 #e6dcc4}
+  .note{text-align:center;color:var(--muted);font-size:14px;margin-top:18px;line-height:1.5}
+
+  /* ---------- Play area ---------- */
+  .progress{display:flex;gap:6px;justify-content:center;margin:4px 0 14px;flex-wrap:wrap}
+  .dot{width:16px;height:16px;border-radius:50%;background:#eadfc6}
+  .dot.done{background:var(--yellow)} .dot.now{background:var(--blue);transform:scale(1.25)}
+
+  .prompt{text-align:center;font-size:clamp(22px,5vw,30px);font-weight:600;margin:0 0 10px}
+  .stage{background:#fff;border-radius:32px;padding:18px;box-shadow:0 8px 0 #eadfc6;
+         text-align:center;margin-bottom:22px;position:relative}
+  .big-emoji{font-size:clamp(110px,26vw,170px);line-height:1.1}
+  .big-letter{font-size:clamp(120px,30vw,200px);font-weight:700;line-height:1;color:var(--blue)}
+  .speak-btn{background:var(--yellow);border-radius:999px;padding:12px 26px;font-size:24px;font-weight:700;
+             box-shadow:0 5px 0 #d19a00;margin-top:8px}
+  .speak-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #d19a00}
+
+  .options{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .options.three{grid-template-columns:1fr}
+  @media(min-width:640px){ .options.three{grid-template-columns:repeat(3,1fr)} .options.four{grid-template-columns:repeat(4,1fr)} }
+  .opt{background:#fff;border-radius:26px;min-height:110px;font-size:clamp(38px,9vw,60px);font-weight:700;
+       box-shadow:0 7px 0 #d9cdb0;transition:transform .1s,background .2s;color:var(--ink);padding:10px}
+  .opt.word{font-size:clamp(30px,7vw,44px);letter-spacing:3px;min-height:90px}
+  .opt:active{transform:translateY(4px);box-shadow:0 3px 0 #d9cdb0}
+  .opt.right{background:var(--ok);color:#fff;box-shadow:0 7px 0 #04a57b;animation:pop .4s}
+  .opt.wrong{background:#ffd6de;color:#c9184a;box-shadow:0 7px 0 #f4a3b5;animation:shake .4s;opacity:.6;pointer-events:none}
+  @keyframes pop{50%{transform:scale(1.12)}}
+  @keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+
+  /* Alphabet grid */
+  .alpha{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:10px}
+  .tile{border-radius:20px;height:78px;font-size:40px;font-weight:700;color:#fff}
+  .tile:active{transform:translateY(3px)}
+  .show-letter{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;min-height:190px}
+  .show-letter .L{font-size:clamp(90px,20vw,140px);font-weight:700;color:var(--blue);line-height:1}
+  .show-letter .E{font-size:clamp(80px,18vw,120px)}
+  .show-letter .W{font-size:clamp(30px,7vw,44px);font-weight:700;letter-spacing:2px;width:100%}
+  .show-letter .W b{color:var(--pink)}
+
+  /* Susun kata */
+  .slots{display:flex;justify-content:center;gap:10px;margin:14px 0 4px;flex-wrap:wrap}
+  .slot{min-width:110px;height:86px;border-radius:22px;border:4px dashed #cfc3a6;font-size:40px;font-weight:700;
+        display:flex;align-items:center;justify-content:center;color:var(--purple);background:#fffdf6}
+  .slot.filled{border-style:solid;border-color:var(--purple);background:#f1e8ff;animation:pop .35s}
+  .tiles{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+  .stile{min-width:110px;height:86px;border-radius:22px;font-size:38px;font-weight:700;background:var(--purple);
+         color:#fff;box-shadow:0 7px 0 #6224be;padding:0 16px}
+  .stile:active{transform:translateY(4px);box-shadow:0 3px 0 #6224be}
+  .stile.used{visibility:hidden}
+  .stile.wrong{animation:shake .4s;background:var(--red);box-shadow:0 7px 0 #b5304f}
+
+  /* Finish */
+  .finish{text-align:center;padding:20px 0}
+  .finish .trophy{font-size:120px;animation:bob 2s ease-in-out infinite;display:inline-block}
+  .finish h2{font-size:40px;margin:6px 0}
+  .finish .got{font-size:38px;letter-spacing:2px;margin:8px auto 22px;max-width:340px;overflow-wrap:anywhere;line-height:1.3}
+  .row{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+  .big-btn{border-radius:24px;padding:16px 28px;font-size:24px;font-weight:700;color:#fff}
+
+  /* Confetti */
+  .confetti{position:fixed;top:-60px;font-size:34px;pointer-events:none;z-index:50;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+  .toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.5);font-size:clamp(44px,10vw,72px);
+         font-weight:700;color:var(--pink);text-shadow:0 4px 0 #fff,0 0 20px #fff;opacity:0;pointer-events:none;z-index:60;
+         transition:all .3s}
+  .toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+  <div class="bar">
+    <button class="icon-btn" id="homeBtn" aria-label="Kembali ke menu" title="Menu">🏠</button>
+    <div class="bar-title" id="barTitle"></div>
+    <div class="stars" aria-label="Jumlah bintang">⭐ <span id="starCount">0</span></div>
+  </div>
+
+  <main id="app"></main>
+  <div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   AYO MEMBACA! — Game belajar membaca untuk anak TK
+   Semua isi (huruf, kata, gambar) bisa diubah di bagian DATA.
+   ========================================================= */
+
+/* ---------------- DATA ---------------- */
+// Nama huruf dalam ejaan Indonesia + contoh kata + gambar (emoji)
+const LETTERS = [
+  {h:'A',n:'a',w:'APEL',e:'🍎'},   {h:'B',n:'be',w:'BOLA',e:'⚽'},
+  {h:'C',n:'ce',w:'CICAK',e:'🦎'}, {h:'D',n:'de',w:'DOMBA',e:'🐑'},
+  {h:'E',n:'e',w:'EMBER',e:'🪣'},  {h:'F',n:'ef',w:'FOTO',e:'📷'},
+  {h:'G',n:'ge',w:'GAJAH',e:'🐘'}, {h:'H',n:'ha',w:'HARIMAU',e:'🐅'},
+  {h:'I',n:'i',w:'IKAN',e:'🐟'},   {h:'J',n:'je',w:'JERUK',e:'🍊'},
+  {h:'K',n:'ka',w:'KUCING',e:'🐈'},{h:'L',n:'el',w:'LEBAH',e:'🐝'},
+  {h:'M',n:'em',w:'MOBIL',e:'🚗'}, {h:'N',n:'en',w:'NANAS',e:'🍍'},
+  {h:'O',n:'o',w:'OMBAK',e:'🌊'},  {h:'P',n:'pe',w:'PISANG',e:'🍌'},
+  {h:'Q',n:'ki',w:'QURAN',e:'📗'}, {h:'R',n:'er',w:'RUMAH',e:'🏠'},
+  {h:'S',n:'es',w:'SAPI',e:'🐄'},  {h:'T',n:'te',w:'TOPI',e:'🧢'},
+  {h:'U',n:'u',w:'ULAR',e:'🐍'},   {h:'V',n:'fe',w:'VAS',e:'🏺'},
+  {h:'W',n:'we',w:'WORTEL',e:'🥕'},{h:'X',n:'eks',w:'XILOFON',e:'🎶'},
+  {h:'Y',n:'ye',w:'YOYO',e:'🪀'},  {h:'Z',n:'zet',w:'ZEBRA',e:'🦓'}
+];
+
+// Kata bergambar, sudah dipecah per suku kata (dipakai di Tebak Gambar & Susun Kata)
+const WORDS = [
+  ['BO','LA','⚽'],['BU','KU','📖'],['SA','PI','🐄'],['KU','DA','🐴'],['MA','TA','👁️'],
+  ['KA','KI','🦶'],['RO','TI','🍞'],['SU','SU','🥛'],['TO','PI','🧢'],['BA','JU','👕'],
+  ['NA','SI','🍚'],['PA','DI','🌾'],['MA','DU','🍯'],['KO','PI','☕'],['DA','DU','🎲'],
+  ['GI','GI','🦷'],['RU','SA','🦌'],['SA','PU','🧹'],['KU','E','🍰'],['I','KAN','🐟'],
+  ['A','PEL','🍎'],['A','YAM','🐔'],['U','LAR','🐍'],['BE','BEK','🦆'],['BU','LAN','🌙'],
+  ['MO','BIL','🚗'],['KU','CING','🐈'],['PI','SANG','🍌'],['RU','MAH','🏠'],['BU','NGA','🌸'],
+  ['PO','HON','🌳'],['GA','JAH','🐘'],['JE','RUK','🍊'],['TO','MAT','🍅'],['NA','NAS','🍍'],
+  ['KA','PAL','🚢'],['BU','RUNG','🐦'],['SE','MUT','🐜'],['PA','YUNG','☂️'],['ZE','BRA','🦓'],
+  ['LAM','PU','💡'],['BIN','TANG','⭐'],['SE','PA','TU','👟'],['PE','SA','WAT','✈️']
+].map(a => ({ s:a.slice(0,-1), w:a.slice(0,-1).join(''), e:a[a.length-1] }));
+
+const CONSONANTS = ['B','D','K','M','P','S','L','T','N','R','G','J'];
+const VOWELS = ['A','I','U','E','O'];
+const PRAISE = ['Hebat!','Pintar!','Bagus sekali!','Kamu hebat!','Betul!','Keren!'];
+const QUESTIONS_PER_ROUND = 10;
+
+/* ---------------- STATE & STORAGE ---------------- */
+const store = {
+  get(k,d){ try{ const v = localStorage.getItem('ayoMembaca.'+k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem('ayoMembaca.'+k, JSON.stringify(v)); }catch(e){} }
+};
+const S = {
+  stars: store.get('stars',0),
+  lower: store.get('lower',false),
+  sound: store.get('sound',true),
+  mode:null, q:0, score:0, queue:[], cur:null, locked:false, mistake:false
+};
+
+/* ---------------- HELPERS ---------------- */
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const cs = t => S.lower ? t.toLowerCase() : t;              // tampilkan kapital / kecil
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function updateStars(){ $('#starCount').textContent = S.stars; store.set('stars', S.stars); }
+function setTitle(t){ $('#barTitle').textContent = t || ''; }
+
+/* ---------------- SUARA (Text-to-Speech Bahasa Indonesia) ---------------- */
+let idVoice = null;
+function findVoice(){
+  if(!('speechSynthesis' in window)) return null;
+  const vs = speechSynthesis.getVoices();
+  idVoice = vs.find(v => /^id([-_]|$)/i.test(v.lang)) || vs.find(v => /indones/i.test(v.name)) || null;
+  return idVoice;
+}
+if('speechSynthesis' in window){ findVoice(); speechSynthesis.onvoiceschanged = findVoice; }
+
+function speak(text, rate){
+  if(!S.sound || !('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'id-ID';
+  if(idVoice || findVoice()) u.voice = idVoice;
+  u.rate = rate || 0.8; u.pitch = 1.15;
+  speechSynthesis.speak(u);
+}
+
+let actx = null;
+function beep(freqs, dur, type){
+  if(!S.sound) return;
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    freqs.forEach((f,i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || 'sine'; o.frequency.value = f;
+      const t = actx.currentTime + i*dur;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.25,t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t+dur+0.02);
+    });
+  }catch(e){}
+}
+const sfxRight = () => beep([660,880,1175],0.12,'triangle');
+const sfxWrong = () => beep([260,200],0.15,'sine');
+
+/* ---------------- EFEK ---------------- */
+function confetti(n){
+  const items = ['⭐','🎉','🌟','🎈','✨','💖'];
+  for(let i=0;i<(n||14);i++){
+    const d = document.createElement('div');
+    d.className = 'confetti'; d.textContent = pick(items);
+    d.style.left = Math.random()*100 + 'vw';
+    d.style.animationDuration = (1.6 + Math.random()*1.4) + 's';
+    d.style.animationDelay = (Math.random()*0.3) + 's';
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 3500);
+  }
+}
+function toast(t){
+  const el = $('#toast'); el.textContent = t; el.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('on'), 1100);
+}
+
+/* ---------------- MENU UTAMA ---------------- */
+const MODES = {
+  alfabet:{ title:'Kenal Huruf', ic:'🔤', color:'c-blue',   desc:'Sentuh & dengarkan' },
+  cari:   { title:'Cari Huruf',  ic:'👂', color:'c-pink',   desc:'Dengar, lalu pilih' },
+  suku:   { title:'Suku Kata',   ic:'🎵', color:'c-green',  desc:'ba bi bu be bo' },
+  gambar: { title:'Tebak Gambar',ic:'🖼️', color:'c-orange', desc:'Baca nama gambar' },
+  susun:  { title:'Susun Kata',  ic:'🧩', color:'c-purple', desc:'Gabungkan suku kata' }
+};
+
+function home(){
+  clearTimeout(S.timer); S.mode = null; setTitle('');
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  app.innerHTML = `
+    <div class="hero">
+      <div class="mascot">🦉</div>
+      <h1><span>Ayo</span> <span>Membaca!</span></h1>
+      <p>Pilih permainan di bawah ini</p>
+    </div>
+    <div class="menu">
+      ${Object.entries(MODES).map(([k,m]) => `
+        <button class="menu-btn ${m.color}" data-mode="${k}">
+          <span class="ic">${m.ic}</span>${m.title}<small>${m.desc}</small>
+        </button>`).join('')}
+    </div>
+    <div class="settings">
+      <button class="pill" id="caseBtn">${S.lower ? 'Huruf kecil: abc' : 'Huruf besar: ABC'}</button>
+      <button class="pill" id="soundBtn">${S.sound ? '🔊 Suara nyala' : '🔇 Suara mati'}</button>
+    </div>
+    <p class="note">Untuk orang tua & guru: suara terbaik di Google Chrome (Android/laptop).<br>
+    Bintang tersimpan di perangkat ini.</p>`;
+  app.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => start(b.dataset.mode));
+  $('#caseBtn').onclick = () => { S.lower = !S.lower; store.set('lower',S.lower); home(); };
+  $('#soundBtn').onclick = () => { S.sound = !S.sound; store.set('sound',S.sound); home(); if(S.sound) speak('Suara nyala'); };
+}
+
+/* ---------------- ALUR PERMAINAN ---------------- */
+function start(mode){
+  clearTimeout(S.timer); S.mode = mode; S.q = 0; S.score = 0;
+  setTitle(MODES[mode].title);
+  if(mode === 'alfabet') return alphabet();
+  if(mode === 'cari')   S.queue = shuffle(LETTERS);
+  if(mode === 'suku')   S.queue = shuffle(CONSONANTS.flatMap(c => VOWELS.map(v => c+v)));
+  if(mode === 'gambar' || mode === 'susun') S.queue = shuffle(WORDS);
+  next();
+}
+
+function next(){
+  if(S.q >= QUESTIONS_PER_ROUND) return finish();
+  S.q++; S.locked = false; S.mistake = false;
+  S.cur = S.queue[(S.q-1) % S.queue.length];
+  ({cari:qCari, suku:qSuku, gambar:qGambar, susun:qSusun})[S.mode]();
+}
+
+function progress(){
+  let h = '<div class="progress">';
+  for(let i=1;i<=QUESTIONS_PER_ROUND;i++) h += `<span class="dot ${i<S.q?'done':''} ${i===S.q?'now':''}"></span>`;
+  return h + '</div>';
+}
+
+function onRight(btn, sayFirst){
+  S.locked = true;
+  if(btn) btn.classList.add('right');
+  if(!S.mistake){ S.score++; S.stars++; updateStars(); }
+  sfxRight(); confetti(10);
+  const p = pick(PRAISE); toast(p);
+  speak((sayFirst ? sayFirst + '. ' : '') + p);
+  S.timer = setTimeout(next, 2000);
+}
+function onWrong(btn){
+  S.mistake = true;
+  if(btn) btn.classList.add('wrong');
+  sfxWrong(); speak('Coba lagi ya');
+}
+
+function bindOptions(isRight, sayFirst){
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    if(S.locked) return;
+    isRight(b.dataset.v) ? onRight(b, sayFirst) : onWrong(b);
+  });
+}
+
+/* --- 1. Kenal Huruf (belajar bebas) --- */
+function alphabet(){
+  const colors = ['var(--blue)','var(--pink)','var(--green)','var(--orange)','var(--purple)'];
+  app.innerHTML = `
+    <div class="stage"><div class="show-letter" id="show">
+      <div style="font-size:24px;color:var(--muted)">Sentuh salah satu huruf 👇</div></div></div>
+    <div class="alpha">
+      ${LETTERS.map((l,i) => `<button class="tile" data-i="${i}" style="background:${colors[i%5]}">${cs(l.h)}</button>`).join('')}
+    </div>`;
+  app.querySelectorAll('.tile').forEach(b => b.onclick = () => {
+    const l = LETTERS[+b.dataset.i];
+    const w = cs(l.w);
+    $('#show').innerHTML = `
+      <div class="L">${l.h}${l.h.toLowerCase()}</div><div class="E">${l.e}</div>
+      <div class="W"><b>${esc(w[0])}</b>${esc(w.slice(1))}</div>`;
+    speak(`${l.n}. ${l.n} untuk ${l.w.toLowerCase()}`);
+  });
+  speak('Sentuh hurufnya, lalu dengarkan');
+}
+
+/* --- 2. Cari Huruf (dengar lalu pilih) --- */
+function qCari(){
+  const t = S.cur;
+  const opts = shuffle([t, ...shuffle(LETTERS.filter(l => l.h !== t.h)).slice(0,3)]);
+  const say = () => speak(`Mana huruf ${t.n}?`);
+  app.innerHTML = `${progress()}
+    <p class="prompt">Dengarkan, lalu pilih hurufnya!</p>
+    <div class="stage"><div class="big-emoji">👂</div>
+      <button class="speak-btn" id="say">🔊 Dengar lagi</button></div>
+    <div class="options four">${opts.map(o => `<button class="opt" data-v="${o.h}">${cs(o.h)}</button>`).join('')}</div>`;
+  $('#say').onclick = say; say();
+  bindOptions(v => v === t.h, `${t.n}`);
+}
+
+/* --- 3. Suku Kata (dengar lalu pilih) --- */
+function qSuku(){
+  const t = S.cur, c = t[0], v = t[1];
+  const set = new Set([t]);
+  set.add(c + pick(VOWELS.filter(x => x !== v)));                 // konsonan sama, vokal beda
+  set.add(pick(CONSONANTS.filter(x => x !== c)) + v);             // vokal sama, konsonan beda
+  while(set.size < 4) set.add(pick(CONSONANTS) + pick(VOWELS));
+  const opts = shuffle([...set]);
+  const say = () => speak(`Mana bunyi ${t.toLowerCase()}?`);
+  app.innerHTML = `${progress()}
+    <p class="prompt">Dengarkan bunyinya, lalu pilih!</p>
+    <div class="stage"><div class="big-emoji">🎵</div>
+      <button class="speak-btn" id="say">🔊 Dengar lagi</button></div>
+    <div class="options four">${opts.map(o => `<button class="opt" data-v="${o}">${cs(o)}</button>`).join('')}</div>`;
+  $('#say').onclick = say; say();
+  bindOptions(x => x === t, t.toLowerCase());
+}
+
+/* --- 4. Tebak Gambar (baca kata yang cocok) --- */
+function qGambar(){
+  const t = S.cur;
+  const opts = shuffle([t, ...shuffle(WORDS.filter(w => w.w !== t.w)).slice(0,2)]);
+  app.innerHTML = `${progress()}
+    <p class="prompt">Gambar apa ini? Pilih tulisannya!</p>
+    <div class="stage"><div class="big-emoji">${t.e}</div></div>
+    <div class="options three">${opts.map(o => `<button class="opt word" data-v="${o.w}">${cs(o.w)}</button>`).join('')}</div>`;
+  speak('Gambar apa ini?');
+  bindOptions(v => v === t.w, t.w.toLowerCase());
+}
+
+/* --- 5. Susun Kata (gabungkan suku kata) --- */
+function qSusun(){
+  const t = S.cur;
+  const extra = shuffle([...new Set(WORDS.flatMap(w => w.s))].filter(s => !t.s.includes(s))).slice(0, 2);
+  const tiles = shuffle([...t.s, ...extra]);
+  let filled = 0;
+  app.innerHTML = `${progress()}
+    <p class="prompt">Susun suku kata sesuai gambar!</p>
+    <div class="stage"><div class="big-emoji">${t.e}</div>
+      <div class="slots">${t.s.map(() => '<div class="slot"></div>').join('')}</div></div>
+    <div class="tiles">${tiles.map(s => `<button class="stile" data-v="${s}">${cs(s)}</button>`).join('')}</div>`;
+  const slots = app.querySelectorAll('.slot');
+  app.querySelectorAll('.stile').forEach(b => b.onclick = () => {
+    if(S.locked) return;
+    if(b.dataset.v === t.s[filled]){
+      slots[filled].textContent = cs(b.dataset.v);
+      slots[filled].classList.add('filled');
+      b.classList.add('used'); filled++;
+      if(filled === t.s.length){
+        onRight(null, t.s.map(s => s.toLowerCase()).join(', ') + '. ' + t.w.toLowerCase());
+      } else { speak(b.dataset.v.toLowerCase()); beep([700],0.08,'triangle'); }
+    } else {
+      b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong');
+      setTimeout(() => b.classList.remove('wrong'), 450);
+      onWrong(null);
+    }
+  });
+  speak('Susun suku katanya');
+}
+
+/* --- Layar selesai --- */
+function finish(){
+  const n = S.score;
+  const msg = n >= 8 ? 'Luar biasa!' : n >= 5 ? 'Bagus sekali!' : 'Ayo coba lagi!';
+  app.innerHTML = `
+    <div class="finish">
+      <div class="trophy">${n >= 8 ? '🏆' : n >= 5 ? '🥈' : '🌈'}</div>
+      <h2>${msg}</h2>
+      <p style="font-size:22px;margin:0">Kamu dapat ${n} bintang</p>
+      <div class="got">${'⭐'.repeat(n) || '💪'}</div>
+      <div class="row">
+        <button class="big-btn c-green" id="again">🔁 Main lagi</button>
+        <button class="big-btn c-blue" id="menu">🏠 Menu</button>
+      </div>
+    </div>`;
+  confetti(n >= 5 ? 30 : 8);
+  speak(`${msg} Kamu dapat ${n} bintang`);
+  $('#again').onclick = () => start(S.mode);
+  $('#menu').onclick = home;
+}
+
+/* ---------------- MULAI ---------------- */
+$('#homeBtn').onclick = home;
+updateStars();
+home();
+</script>
+</body>
+</html>
